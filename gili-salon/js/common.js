@@ -71,7 +71,12 @@
     const header = document.querySelector('.site-header');
     const toggle = document.querySelector('.nav-toggle');
     const nav = document.querySelector('.site-nav');
-    const onScroll = () => header && header.classList.toggle('scrolled', window.scrollY > 24);
+    const home = document.body.classList.contains('home');
+    const sticky = document.querySelector('.sticky-cta');
+    const onScroll = () => {
+      if (header && home) header.classList.toggle('scrolled', window.scrollY > 40);
+      if (sticky) sticky.classList.toggle('show', window.scrollY > window.innerHeight * 0.7);
+    };
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
     if (toggle && nav) {
       toggle.addEventListener('click', () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', o); });

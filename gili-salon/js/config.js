@@ -40,6 +40,16 @@ window.GILI_CONFIG = {
     { id: 'cat-groom',  pet: 'cat', name: 'טיפוח וגזירה לחתולים',     duration: 60,  icon: 'cat',      desc: 'טיפול רגוע וסבלני לחתולים: פתיחת קשרים, גזירה והברשה.' }
   ],
 
+
+  /* סרטונים מעמוד הפייסבוק של גילי (מוטמעים באתר) */
+  reels: [
+    'https://www.facebook.com/100084358398853/videos/938402075109979/',
+    'https://www.facebook.com/reel/923092390356699/',
+    'https://www.facebook.com/100084358398853/videos/747599264441179/',
+    'https://www.facebook.com/100084358398853/videos/1099103444713147/',
+    'https://www.facebook.com/100084358398853/videos/594162142819877/'
+  ],
+
   /* תבניות הודעות SMS (אותן תבניות משמשות את פונקציית ה-Edge ב-Supabase) */
   sms: {
     confirmation: 'שלום {owner}! התור של {pet} במספריים של גילי נקבע בהצלחה ל{day} {date} בשעה {time}. כתובת: עמק החולה 32, מרכז שרבט, מודיעין. לשינוי או ביטול: 052-6717724',
