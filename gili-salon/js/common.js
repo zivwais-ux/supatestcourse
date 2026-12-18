@@ -83,7 +83,7 @@
     const sticky = document.querySelector('.sticky-cta');
     const onScroll = () => {
       if (header && home) header.classList.toggle('scrolled', window.scrollY > 40);
-      if (sticky) sticky.classList.toggle('show', window.scrollY > window.innerHeight * 0.7);
+      if (sticky) sticky.classList.toggle('show', window.scrollY > 320);
     };
     onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
     if (toggle && nav) {

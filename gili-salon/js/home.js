@@ -59,7 +59,7 @@
         <span class="m-ico">${Gili.icon(s.icon)}</span>
         <span class="m-body"><b>${s.name}</b><small>${s.desc}</small></span>
         <span class="m-meta">${s.pet === 'cat' ? 'חתולים' : 'כלבים'}<br>${dur(s.duration)}</span>
-        <span class="m-go">${Gili.icon('arrow')}</span>
+        <span class="m-go"><span>לקביעת תור</span>${Gili.icon('arrow')}</span>
       </a></li>`).join('');
   }
 
@@ -115,10 +115,39 @@
     }, { passive: true });
   }
 
+  /* ----- התור הפנוי הקרוב (מחושב מהיומן האמיתי) ----- */
+  async function nextFree() {
+    const el = document.getElementById('next-free'); if (!el || !window.Gili.db) return;
+    const U = Gili.util, svc = C.services[0], today = new Date(); today.setHours(0, 0, 0, 0);
+    try {
+      for (let i = 0; i < C.booking.daysAhead; i++) {
+        const d = new Date(today); d.setDate(today.getDate() + i);
+        if (!C.booking.openDays.includes(d.getDay())) continue;
+        const key = U.dateKey(d), slot = U.slotsFor(d, svc.id, await Gili.db.bookedRanges(key)).find((x) => x.free);
+        if (!slot) continue;
+        const day = i === 0 ? 'היום' : i === 1 ? 'מחר' : `יום ${U.DAYS[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}`;
+        document.getElementById('nf-text').textContent = `${day} בשעה ${slot.time}`;
+        el.href = `booking.html?service=${svc.id}&date=${key}&time=${slot.time}`;
+        el.hidden = false;
+        return;
+      }
+    } catch (e) { /* בלי נתונים — פשוט לא מציגים */ }
+  }
+
+  /* ----- כפתור קביעת תור צף (מחשב) ----- */
+  function floatBook() {
+    const fb = document.getElementById('float-book'), fin = document.querySelector('.final-cta, .site-footer');
+    if (!fb) return;
+    let finalInView = false;
+    if (fin && 'IntersectionObserver' in window) new IntersectionObserver((es) => { finalInView = es.some((e) => e.isIntersecting); upd(); }).observe(fin);
+    const upd = () => fb.classList.toggle('show', window.scrollY > window.innerHeight * 0.75 && !finalInView);
+    window.addEventListener('scroll', upd, { passive: true }); upd();
+  }
+
   window.Gili = Object.assign(window.Gili || {}, { home: { servicesHTML, reviewsHTML } });
 
   document.addEventListener('DOMContentLoaded', () => {
-    services(); reels(); reviews(); transform(); heroSlides(); heroVideo(); parallax();
+    services(); reels(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
     requestAnimationFrame(() => document.body.classList.add('loaded'));
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
     document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));

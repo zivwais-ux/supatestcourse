@@ -27,16 +27,20 @@
 
 <main class="bk">
   <aside class="bk-side">
+    <div class="bk-host">
+      <img src="assets/img/gili-avatar.jpg" alt="גילי" width="56" height="56">
+      <div><b>גילי רן לוי</b><small><span class="stars" aria-hidden="true">★★★★★</span> 5.0 · 16 ביקורות בגוגל</small></div>
+    </div>
     <header>
       <h1>קביעת תור <span class="sr-only">במספרת הכלבים והחתולים של גילי במודיעין</span></h1>
-      <p>ראשון–חמישי · 07:30–18:00</p>
+      <p>ראשון–חמישי · <span class="nowrap" dir="ltr">07:30–18:00</span></p>
     </header>
     <div class="bk-art" data-groom="groom"></div>
-    <ol class="bk-steps" id="stepper" aria-label="שלבי קביעת תור">
-      <li data-s="1" class="active">טיפול</li>
-      <li data-s="2">מועד</li>
-      <li data-s="3">פרטים</li>
-    </ol>
+    <ul class="bk-trust">
+      <li data-icon="check">אישור מיידי ב-SMS</li>
+      <li data-icon="check">תזכורת יום לפני התור</li>
+      <li data-icon="check">שינוי או ביטול בטלפון אחד</li>
+    </ul>
     <dl class="bk-ticket" id="summary" aria-live="polite">
       <div><dt>טיפול</dt><dd id="sum-service">טרם נבחר</dd></div>
       <div><dt>מועד</dt><dd id="sum-when">טרם נבחר</dd></div>
@@ -47,24 +51,37 @@
   </aside>
 
   <section class="bk-main">
+    <div class="bk-progress" id="stepper" aria-label="שלבי קביעת תור">
+      <div class="bk-progress-top"><b id="step-label">שלב 1 מתוך 3</b><span id="step-name">בחירת טיפול</span></div>
+      <ol class="bk-steps">
+        <li data-s="1" class="active"><span>1</span>טיפול</li>
+        <li data-s="2"><span>2</span>מועד</li>
+        <li data-s="3"><span>3</span>פרטים</li>
+      </ol>
+    </div>
+
     <form id="book-form" novalidate>
       <!-- שלב 1 -->
       <section class="bstep" data-step="1">
         <h2>למי קובעים תור?</h2>
-        <p class="sub">בחרו כלב או חתול, ואז את הטיפול.</p>
-        <div class="seg" role="radiogroup" aria-label="סוג חיה">
-          <button type="button" class="seg-btn active" data-pet="dog" role="radio" aria-checked="true">כלב</button>
-          <button type="button" class="seg-btn" data-pet="cat" role="radio" aria-checked="false">חתול</button>
+        <div class="pet-pick" role="radiogroup" aria-label="סוג חיה">
+          <button type="button" class="seg-btn pet-card active" data-pet="dog" role="radio" aria-checked="true"><span class="pc-ico" data-icon="dog"></span><span><b>כלב</b><small>5 סוגי טיפולים</small></span></button>
+          <button type="button" class="seg-btn pet-card" data-pet="cat" role="radio" aria-checked="false"><span class="pc-ico" data-icon="cat"></span><span><b>חתול</b><small>טיפוח וגזירה</small></span></button>
         </div>
         <h3>איזה טיפול?</h3>
         <div class="svc-list" id="svc-list"></div>
-        <div class="nav-row"><span></span><button type="button" class="btn btn-dark btn-lg" data-next>המשך לבחירת מועד</button></div>
+        <div class="nav-row"><span class="nav-sum" data-sum></span><button type="button" class="btn btn-blue btn-lg" data-next>המשך לבחירת מועד</button></div>
       </section>
 
       <!-- שלב 2 -->
       <section class="bstep" data-step="2" hidden>
         <h2>מתי נוח לכם?</h2>
-        <p class="sub">השעות המוצגות פנויות כרגע ומתאימות למשך הטיפול שבחרתם.</p>
+        <p class="sub">מוצגות רק שעות פנויות שמתאימות למשך הטיפול.</p>
+        <button type="button" class="quick" id="quick" hidden>
+          <span class="quick-ico" data-icon="clock"></span>
+          <span><small>התור הפנוי הקרוב</small><b id="quick-text"></b></span>
+          <span class="quick-go">לבחור ←</span>
+        </button>
         <h3>יום</h3>
         <div class="days" id="days" role="listbox" aria-label="ימים"></div>
         <h3>שעה</h3>
@@ -72,13 +89,13 @@
           <p class="slots-msg" id="slots-msg">בחרו יום כדי לראות שעות פנויות.</p>
           <div class="slots" id="slots" role="listbox" aria-label="שעות"></div>
         </div>
-        <div class="nav-row"><button type="button" class="btn btn-outline btn-lg" data-back>חזרה</button><button type="button" class="btn btn-dark btn-lg" data-next>המשך לפרטים</button></div>
+        <div class="nav-row"><button type="button" class="btn btn-outline btn-lg" data-back>חזרה</button><span class="nav-sum" data-sum></span><button type="button" class="btn btn-blue btn-lg" data-next>המשך לפרטים</button></div>
       </section>
 
       <!-- שלב 3 -->
       <section class="bstep" data-step="3" hidden>
         <h2>כמה פרטים ונסיים</h2>
-        <p class="sub">לטלפון הזה יישלחו האישור והתזכורת.</p>
+        <div class="mini-sum" id="mini-sum"></div>
         <div class="fields">
           <label class="field"><span>שם מלא</span><input id="f-owner" name="owner" autocomplete="name" required placeholder="למשל: דנה כהן"><small class="err"></small></label>
           <label class="field"><span>טלפון נייד</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" required placeholder="050-0000000"><small class="err"></small></label>
@@ -95,6 +112,7 @@
 
     <!-- אישור -->
     <section class="success" id="success" hidden>
+      <div class="confetti" aria-hidden="true"></div>
       <div class="success-art" data-groom="happy"></div>
       <div class="success-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <h2>התור נקבע</h2>

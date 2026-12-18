@@ -67,9 +67,16 @@
       const [booked] = await Promise.all([db.bookedRanges(state.date), new Promise((r) => setTimeout(r, 350))]);
       const slots = U.slotsFor(U.parseKey(state.date), state.service, booked);
       const free = slots.filter((s) => s.free);
-      box.className = 'slots';
+      box.className = 'slot-groups';
       if (!free.length) { box.innerHTML = ''; msg.hidden = false; msg.textContent = 'אין שעות פנויות ביום הזה. נסו יום אחר, או התקשרו: 052-6717724'; return; }
-      box.innerHTML = slots.map((s, i) => `<button type="button" class="slot ${state.time === s.time ? 'active' : ''}" style="--i:${i}" data-t="${s.time}" ${s.free ? '' : 'disabled'} role="option" aria-selected="${state.time === s.time}" ${s.free ? '' : 'aria-label="' + s.time + ' תפוס"'}>${s.time}</button>`).join('');
+      const parts = [['בוקר', (t) => t < 720], ['צהריים', (t) => t >= 720 && t < 900], ['אחר הצהריים', (t) => t >= 900]];
+      let k = 0;
+      box.innerHTML = parts.map(([label, inPart]) => {
+        const list = slots.filter((s) => inPart(U.toMin(s.time)));
+        if (!list.length) return '';
+        const n = list.filter((s) => s.free).length;
+        return `<div class="slot-group"><p class="sg-label">${label}<span>${n ? n + ' פנויות' : 'מלא'}</span></p><div class="slots">${list.map((s) => `<button type="button" class="slot ${state.time === s.time ? 'active' : ''}" style="--i:${k++}" data-t="${s.time}" ${s.free ? '' : 'disabled'} role="option" aria-selected="${state.time === s.time}" ${s.free ? '' : 'aria-label="' + s.time + ' תפוס"'}>${s.time}</button>`).join('')}</div></div>`;
+      }).join('');
     } catch (err) {
       box.className = 'slots'; box.innerHTML = ''; msg.hidden = false; msg.textContent = 'לא הצלחנו לטעון שעות. נסו שוב או התקשרו אלינו.';
     }
@@ -91,8 +98,13 @@
       if (on) { s.classList.toggle('back', back); s.style.animation = 'none'; s.offsetHeight; s.style.animation = ''; }
     });
     $$('#stepper li').forEach((li) => { const s = +li.dataset.s; li.classList.toggle('active', s === n); li.classList.toggle('done', s < n); });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (n === 2) { renderDays(); if (state.date) loadSlots(); }
+    $('#step-label').textContent = `שלב ${n} מתוך 3`;
+    $('#step-name').textContent = ['בחירת טיפול', 'בחירת מועד', 'פרטים ואישור'][n - 1];
+    $('#stepper').style.setProperty('--p', `${(n / 3) * 100}%`);
+    const top = innerWidth < 1080 ? $('#stepper').getBoundingClientRect().top + scrollY - 80 : 0;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    if (n === 2) { renderDays(); if (state.date) loadSlots(); findQuick(); }
+    if (n === 3) renderMini();
     if (n === 3) setTimeout(() => $('#f-owner').focus({ preventScroll: true }), 400);
   }
   function warn(text) {
@@ -110,6 +122,37 @@
   }));
   $$('[data-back]').forEach((b) => b.addEventListener('click', () => { clearWarn(); go(state.step - 1); }));
 
+  /* ----- התור הפנוי הקרוב ----- */
+  async function nextFree(serviceId) {
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    for (let i = 0; i < C.booking.daysAhead; i++) {
+      const d = new Date(today); d.setDate(today.getDate() + i);
+      if (!C.booking.openDays.includes(d.getDay())) continue;
+      const key = U.dateKey(d), slot = U.slotsFor(d, serviceId, await db.bookedRanges(key)).find((x) => x.free);
+      if (slot) return { date: key, time: slot.time, d };
+    }
+    return null;
+  }
+  async function findQuick() {
+    const q = $('#quick'); q.hidden = true;
+    if (!state.service) return;
+    const f = await nextFree(state.service); if (!f) return;
+    const today = U.dateKey(new Date()), tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+    const day = f.date === today ? 'היום' : f.date === U.dateKey(tmr) ? 'מחר' : fmtDate(f.d);
+    $('#quick-text').textContent = `${day} בשעה ${f.time}`;
+    q.hidden = false;
+    q.onclick = async () => {
+      state.date = f.date; state.time = f.time; renderDays(); await loadSlots(); updateSummary(); clearWarn();
+      const a = $('.day.active'); if (a) a.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+      const sl = $('.slot.active'); if (sl) setTimeout(() => sl.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350);
+    };
+  }
+  function renderMini() {
+    const s = U.svc(state.service); if (!s) return;
+    $('#mini-sum').innerHTML = `<span class="ms-ico">${ICON(s.icon)}</span><div><b>${s.name}</b><small>${fmtDate(U.parseKey(state.date))} · ${state.time} · ${durText(s.duration)}</small></div><button type="button" class="link" data-edit>שינוי</button>`;
+    $('#mini-sum [data-edit]').onclick = () => go(2);
+  }
+
   function setSum(id, text) {
     const el = $(id); if (el.textContent === text) return;
     el.textContent = text; el.classList.remove('flash'); el.offsetHeight; el.classList.add('flash');
@@ -119,6 +162,8 @@
     setSum('#sum-service', s ? s.name : 'טרם נבחר');
     setSum('#sum-dur', s ? durText(s.duration) : '—');
     setSum('#sum-when', state.date ? `${fmtDate(U.parseKey(state.date))}${state.time ? ' · ' + state.time : ''}` : 'טרם נבחר');
+    const bits = [s && s.name, state.date && state.time && `${fmtDate(U.parseKey(state.date)).replace('יום ', '')} · ${state.time}`].filter(Boolean);
+    $$('[data-sum]').forEach((el) => { el.textContent = bits.join(' · '); });
   }
 
   /* ----- שלב 3: אימות חי ושליחה ----- */
@@ -180,6 +225,11 @@
       box.querySelector('.sms-bubble').outerHTML = `<div class="sms-bubble">${esc(U.smsText('confirmation', a)).replace(/052-6717724/g, '052\u20116717724')}</div><small>ויום לפני התור תגיע תזכורת.</small>`;
     }, 1500);
     $('#ics-btn').onclick = () => downloadIcs(a, s);
+    const conf = $('.confetti');
+    conf.innerHTML = Array.from({ length: 22 }, (_, i) => {
+      const ang = (i / 22) * Math.PI * 2, r = 120 + Math.random() * 120;
+      return `<i style="--x:${Math.round(Math.cos(ang) * r)}px;--y:${Math.round(Math.sin(ang) * r - 40)}px;--r:${Math.round(Math.random() * 360)}deg;--s:${(0.6 + Math.random() * 0.7).toFixed(2)};animation-delay:${(Math.random() * 0.15).toFixed(2)}s">${Gili.pawSVG()}</i>`;
+    }).join('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -195,12 +245,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    $$('.seg-btn').forEach((b) => { b.innerHTML = ICON(b.dataset.pet) + b.textContent; });
     const q = new URLSearchParams(location.search).get('service');
     const pre = q && U.svc(q);
     if (pre) { state.pet = pre.pet; state.service = pre.id; $$('.seg-btn').forEach((x) => { const on = x.dataset.pet === pre.pet; x.classList.toggle('active', on); x.setAttribute('aria-checked', on); }); }
     renderServices(); updateSummary();
     if (db.mode === 'demo') { const n = $('#mode-note'); n.hidden = false; n.textContent = 'מצב הדגמה: התורים נשמרים בדפדפן בלבד וה-SMS מדומה.'; }
+    const qs = new URLSearchParams(location.search), qd = qs.get('date'), qt = qs.get('time');
+    if (pre && qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) { state.date = qd; if (qt && /^\d{2}:\d{2}$/.test(qt)) state.time = qt; updateSummary(); }
     if (pre) go(2);
   });
 })();
