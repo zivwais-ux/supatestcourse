@@ -11,8 +11,13 @@
     { id: 'b', area: 'b', kind: 'dog', title: 'רועה אוסטרלי', service: 'רחצה, דילול והברשה', img: 'assets/img/aussie.jpg', pos: '50% 30%' },
     { id: 'c', area: 'c', kind: 'dog', title: 'פודל טוי', service: 'לפני ואחרי · תספורת מלאה', img: 'assets/img/red-after.jpg', before: 'assets/img/red-before.jpg', pos: '100% 50%' },
     { id: 'd', area: 'd', kind: 'dog', title: 'ביישון ופודל', service: 'לפני ואחרי · זוג מתוקים', img: 'assets/img/duo-after.jpg', before: 'assets/img/duo-before.jpg', pos: '50% 22%', flip: true },
-    { id: 'e', area: 'e', kind: 'dog', title: 'יצא מאושר', service: 'רחצה וטיפוח', img: 'assets/img/black-dog-sit.jpg', pos: '50% 25%' },
-    { id: 'f', area: 'f', kind: 'dog', title: 'זנב מכשכש', service: 'אחרי הביקור אצל גילי', img: 'assets/img/black-dog-stand.jpg', pos: '50% 28%' }
+    { id: 'e', area: 'e', kind: 'dog', title: 'שיבה אינו', service: 'רחצה, ייבוש והברשה', img: 'assets/img/shiba.jpg', pos: '55% 60%' },
+    { id: 'f', area: 'f', kind: 'cat', title: 'בריטי כחול', service: 'טיפוח וגזירה לחתולים', img: 'assets/img/cat-gray.jpg', pos: '50% 35%' },
+    { id: 'g', area: 'g', kind: 'dog', title: 'מלטיפו', service: 'תספורת טדי בר', img: 'assets/img/maltipoo.jpg', pos: '50% 35%' },
+    { id: 'h', area: 'h', kind: 'dog', title: 'יצא מאושר', service: 'רחצה וטיפוח', img: 'assets/img/black-dog-sit.jpg', pos: '50% 25%' },
+    { id: 'i', area: 'i', kind: 'cat', title: 'סקוטיש פולד', service: 'טיפוח וגזירה לחתולים', img: 'assets/img/cat-fold.jpg', pos: '50% 40%' },
+    { id: 'j', area: 'j', kind: 'dog', title: 'פודל משמש', service: 'לפני ואחרי · עיצוב פנים וגוף', img: 'assets/img/apricot-after.jpg', before: 'assets/img/apricot-before.jpg', pos: '50% 40%', flip: true },
+    { id: 'k', area: 'k', kind: 'dog', title: 'זנב מכשכש', service: 'אחרי הביקור אצל גילי', img: 'assets/img/black-dog-stand.jpg', pos: '50% 28%' }
   ];
 
   const esc = (s) => String(s).replace(/"/g, '&quot;');
@@ -27,7 +32,7 @@
         <span class="tile-cap"><strong>${it.title}</strong><small>${it.service}</small></span>
         <span class="tile-zoom" aria-hidden="true">+</span>
       </button>`).join('') + `
-      <a class="tile tile-cta reveal" style="grid-area:g" href="booking.html">
+      <a class="tile tile-cta reveal" style="grid-area:x" href="booking.html">
         <img src="assets/brand/logo-white-nophone.png" alt="" aria-hidden="true">
         <span><strong>הכלב שלכם הבא בגלריה?</strong><small>קבעו תור אונליין ←</small></span>
       </a>`;
