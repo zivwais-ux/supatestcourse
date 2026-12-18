@@ -10,12 +10,17 @@
 
   /* ----- באנר: Ken Burns בין תמונות אמיתיות ----- */
   function heroSlides() {
-    const imgs = [...document.querySelectorAll('.kb img')];
+    const imgs = [...document.querySelectorAll('.kb img')], hero = document.querySelector('.hero');
     if (imgs.length < 2 || reduce) return;
     let i = 0;
+    // תמונה הבאה נטענת רק כשמגיע תורה
+    const warm = (n) => { const im = imgs[n]; if (im.dataset.src) { im.srcset = im.dataset.srcset || ''; im.src = im.dataset.src; delete im.dataset.src; } };
+    warm(1);
     setInterval(() => {
+      if (document.hidden || (hero && hero.classList.contains('off'))) return; // לא מחליפים כשלא רואים
       imgs[i].classList.remove('on');
       i = (i + 1) % imgs.length;
+      warm(i); warm((i + 1) % imgs.length);
       imgs[i].classList.add('on');
     }, 5200);
   }
@@ -23,7 +28,8 @@
   /* ----- אם יועלה assets/video/hero.mp4 הוא יחליף את הסליידשו ----- */
   function heroVideo() {
     const v = document.querySelector('.hero-video');
-    if (!v) return;
+    if (!v || !C.heroVideo) return;
+    v.innerHTML = `<source src="${C.heroVideo}" type="video/mp4">`; v.preload = 'metadata';
     v.addEventListener('loadeddata', () => { v.hidden = false; document.querySelector('.hero').classList.add('has-video'); if (!reduce) v.play().catch(() => {}); });
     v.querySelector('source').addEventListener('error', () => { v.hidden = true; });
     v.load();
@@ -36,22 +42,28 @@
       const href = list[+ph.dataset.reel]; if (!href || getComputedStyle(ph.parentElement).display === 'none') return;
       ph.querySelector('.phone-screen').innerHTML = fbFrame(href, true);
     });
-    // נטען אחרי שהעמוד מוכן, כדי שהסרטון לא יאט את הטעינה הראשונה
-    window.addEventListener('load', () => setTimeout(phones, 1200), { once: true });
+    // בבאנר (מחשב בלבד): נטען רק כשהדפדפן פנוי, כדי שלא יאט את הטעינה
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
+    window.addEventListener('load', () => idle(phones, { timeout: 4000 }), { once: true });
     const row = document.getElementById('reel-row');
     if (!row) return;
+    // סרטוני פייסבוק כבדים: נטענים רק אחרי לחיצה
     row.innerHTML = list.map((href, i) => `
       <div class="phone reel reveal" style="transition-delay:${i * 90}ms">
         <div class="phone-notch"></div>
-        <div class="phone-screen">${fbFrame(href)}</div>
+        <div class="phone-screen"><button type="button" class="reel-play" data-href="${href}" aria-label="ניגון סרטון ${i + 1} מהמספרה"><span class="rp-btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="rp-label">צפו בסרטון</span></button></div>
       </div>`).join('');
+    row.addEventListener('click', (e) => {
+      const b = e.target.closest('.reel-play'); if (!b) return;
+      b.parentElement.innerHTML = fbFrame(b.dataset.href, true);
+    });
   }
 
   /* ----- כרטיסי שירותים ----- */
   function services() {
     const wrap = document.getElementById('service-cards');
     if (!wrap) return;
-    wrap.innerHTML = servicesHTML();
+    if (!wrap.querySelector('.menu-item')) wrap.innerHTML = servicesHTML();
   }
   function servicesHTML() {
     return C.services.map((s, i) => `
@@ -69,7 +81,7 @@
     const sec = document.querySelector('.reviews');
     if (!box) return;
     if (!list.length) { sec.classList.add('rv-empty'); return; }
-    box.innerHTML = reviewsHTML(list);
+    if (!box.querySelector('.rv')) box.innerHTML = reviewsHTML(list);
     const more = document.getElementById('rv-more');
     if (more && list.length > 6) { more.hidden = false; more.onclick = () => { sec.classList.add('rv-all'); box.querySelectorAll('.rv-extra').forEach((el) => el.classList.add('in')); more.hidden = true; }; }
   }
@@ -94,11 +106,11 @@
     Gili.bindBA(ba, true);
     document.querySelectorAll('[data-pair]').forEach((btn) => btn.addEventListener('click', () => {
       const p = PAIRS[btn.dataset.pair];
-      document.querySelectorAll('[data-pair]').forEach((x) => x.classList.toggle('active', x === btn));
+      document.querySelectorAll('[data-pair]').forEach((x) => { x.classList.toggle('active', x === btn); x.setAttribute('aria-pressed', x === btn); });
       ba.classList.add('swap');
       setTimeout(() => {
-        ba.querySelector('.ba-after img').src = p.a; ba.querySelector('.ba-after img').alt = p.t + ' אחרי';
-        ba.querySelector('.ba-before img').src = p.b; ba.querySelector('.ba-before img').alt = p.t + ' לפני';
+        ba.querySelector('.ba-after img').srcset = Gili.srcset(p.a); ba.querySelector('.ba-after img').src = p.a; ba.querySelector('.ba-after img').alt = p.t + ' אחרי';
+        ba.querySelector('.ba-before img').srcset = Gili.srcset(p.b); ba.querySelector('.ba-before img').src = p.b; ba.querySelector('.ba-before img').alt = p.t + ' לפני';
         ba.classList.toggle('flip', !!p.flip); ba.style.setProperty('--pos', '50%'); ba.querySelector('input').value = 50;
         ba.classList.remove('swap');
       }, 250);
@@ -107,12 +119,12 @@
 
   /* ----- תצוגה מתחלפת לכותרת אחרי הגלילה + פרלקסה עדינה ----- */
   function parallax() {
-    if (reduce) return;
-    const media = document.querySelector('.hero-media');
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY;
-      if (media && y < window.innerHeight) media.style.transform = `translateY(${y * 0.25}px)`;
-    }, { passive: true });
+    // רק במחשב עם עכבר — בנייד ובטאבלט זה מיותר וגורם לקפיצות בגלילה
+    if (reduce || !window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1081px)').matches) return;
+    const media = document.querySelector('.hero-media'); if (!media) return;
+    let ticking = false;
+    const run = () => { ticking = false; const y = window.scrollY; if (y < window.innerHeight) media.style.transform = `translate3d(0, ${y * 0.25}px, 0)`; };
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
   }
 
   /* ----- התור הפנוי הקרוב (מחושב מהיומן האמיתי) ----- */

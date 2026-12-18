@@ -58,6 +58,9 @@ window.GILI_CONFIG = {
     { name: 'ברכה רן', stars: 5, when: 'לפני 6 חודשים', text: 'אלופה' }
   ],
 
+  /* סרטון רקע לבאנר (לא חובה): למשל 'assets/video/hero.mp4'. ריק = מצגת התמונות */
+  heroVideo: '',
+
   /* סרטונים מעמוד הפייסבוק של גילי (מוטמעים באתר) */
   reels: [
     'https://www.facebook.com/100084358398853/videos/938402075109979/',

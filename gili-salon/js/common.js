@@ -81,11 +81,15 @@
     const nav = document.querySelector('.site-nav');
     const home = document.body.classList.contains('home');
     const sticky = document.querySelector('.sticky-cta');
+    let ticking = false, lastS = null, lastK = null;
     const onScroll = () => {
-      if (header && home) header.classList.toggle('scrolled', window.scrollY > 40);
-      if (sticky) sticky.classList.toggle('show', window.scrollY > 320);
+      ticking = false;
+      const y = window.scrollY, s = y > 40, k = y > 320;
+      if (header && home && s !== lastS) { header.classList.toggle('scrolled', s); lastS = s; }
+      if (sticky && k !== lastK) { sticky.classList.toggle('show', k); lastK = k; }
     };
-    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
     if (toggle && nav) {
       toggle.addEventListener('click', () => { const o = nav.classList.toggle('open'); toggle.setAttribute('aria-expanded', o); });
       nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => { nav.classList.remove('open'); toggle.setAttribute('aria-expanded', false); }));
@@ -113,8 +117,21 @@
     document.querySelectorAll('[data-icon]').forEach((e) => { e.innerHTML = icon(e.dataset.icon) + e.innerHTML; });
   }
 
+  /** srcset של גרסאות WebP קלות (נוצרות ע"י tools/images.py) */
+  const srcset = (path) => {
+    const m = /^assets\/img\/([\w-]+)\.jpg$/.exec(path || '');
+    return m ? [480, 800, 1200].map((w) => `assets/img/w/${m[1]}-${w}.webp ${w}w`).join(', ') : '';
+  };
+
+  /** עוצר אנימציות אינסופיות באזורים שלא נראים במסך — חוסך סוללה ומונע תקיעות */
+  function pauseOffscreen() {
+    if (!('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('off', !e.isIntersecting)), { rootMargin: '100px 0px' });
+    document.querySelectorAll('.hero, .gallery, .reels, .process, .book-band, .final-cta, .bk-side, .bk-main, .detail, .login-card').forEach((el) => io.observe(el));
+  }
+
   document.addEventListener('DOMContentLoaded', () => {
-    fillBusiness(); initHeader(); initReveal();
+    fillBusiness(); initHeader(); initReveal(); pauseOffscreen();
     document.querySelectorAll('[data-dog]').forEach((el) => {
       const presets = [
         { fur: '#D9A066', dark: '#B87E44', ear: '#8A5527', snout: '#F6DDB8' },
@@ -128,5 +145,5 @@
     document.querySelectorAll('[data-paw]').forEach((el) => { el.innerHTML = pawSVG(); });
   });
 
-  window.Gili = Object.assign(window.Gili || {}, { dogSVG, pawSVG, icon, pawField });
+  window.Gili = Object.assign(window.Gili || {}, { dogSVG, pawSVG, icon, pawField, srcset });
 })();

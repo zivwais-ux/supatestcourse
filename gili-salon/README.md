@@ -33,7 +33,7 @@ supabase secrets set SMS_PROVIDER=twilio SMS_FROM=... TWILIO_ACCOUNT_SID=... TWI
 - **לוגו**: `assets/brand/` — גרסה לבנה וכחולה, עם ובלי מספר טלפון, וגרסה מודגשת לכותרת.
 - **איור הכלב המונפש**: `js/dogart.js` (קו אחד בסגנון הלוגו), מוצג בעמוד הבית, בקביעת התור ובניהול.
 - **סרטונים**: סרטוני הפייסבוק מוטמעים מתוך `reels` ב-`js/config.js` (בטלפון שבבאנר ובאזור "גילי בפעולה").
-- **סרטון רקע לבאנר (לא חובה)**: קובץ `assets/video/hero.mp4` יחליף אוטומטית את מצגת התמונות ברקע.
+- **סרטון רקע לבאנר (לא חובה)**: מעלים קובץ (למשל `assets/video/hero.mp4`) ורושמים את הנתיב ב-`heroVideo` ב-`js/config.js`.
 - **מחירים ומשכי טיפול**: `js/config.js` → `services` (משכים משוערים, בלי מחירים).
 
 ## SEO
@@ -42,3 +42,8 @@ supabase secrets set SMS_PROVIDER=twilio SMS_FROM=... TWILIO_ACCOUNT_SID=... TWI
 - התוכן שנבנה ב-JS (טיפולים, גלריה, ביקורות) מוטמע גם ב-HTML. אחרי שינוי ב-`js/config.js` או בגלריה מריצים: `node tools/prerender.cjs`.
 - `admin.html` חסום לסריקה (`robots.txt` + `noindex`).
 - כרגע הפריסה ב-Vercel מוגנת ומחזירה `noindex`. לפני העלייה לאוויר: מבטלים את Deployment Protection בפרויקט ומחברים דומיין.
+
+## ביצועים
+- כל תמונה קיימת גם כ-WebP בשלושה גדלים (`assets/img/w/`), והדפדפן בוחר את המתאים למסך. אחרי הוספת תמונה: `python3 tools/images.py` ואז `node tools/prerender.cjs`.
+- סרטוני הפייסבוק נטענים רק בלחיצה (בבאנר במחשב — רק כשהדפדפן פנוי). אנימציות נעצרות מחוץ למסך, ואזורים מתחת לקפל נבנים רק כשמתקרבים.
+- `vercel.json` מגדיר זמני מטמון לתמונות, CSS ו-JS.

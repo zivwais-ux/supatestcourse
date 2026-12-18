@@ -25,21 +25,21 @@
   let loopN = 0;
   const tilesHTML = () => (loopN = 0, ITEMS.map((it, i) => `
       <button class="tile reveal${it.before ? ' tile-loop' : ''}" style="grid-area:${it.area};transition-delay:${(i % 3) * 80}ms" data-i="${i}" aria-label="${esc(it.title)} — ${esc(it.service)}">
-        <img src="${it.img}" alt="${esc(it.title)}, ${esc(it.service)} — המספריים של גילי, מודיעין" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'}">
-        ${it.before ? `<img class="loop-before" src="${it.before}" alt="${esc(it.title)} לפני הטיפול" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'};animation-delay:${-(loopN++) * 2}s">
+        <img src="${it.img}" srcset="${Gili.srcset(it.img)}" sizes="${it.area === 'b' || it.area === 'k' ? '(max-width: 1080px) 100vw, 50vw' : '(max-width: 1080px) 50vw, 25vw'}" alt="${esc(it.title)}, ${esc(it.service)} — המספריים של גילי, מודיעין" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'}">
+        ${it.before ? `<img class="loop-before" src="${it.before}" srcset="${Gili.srcset(it.before)}" sizes="(max-width: 1080px) 50vw, 25vw" alt="${esc(it.title)} לפני הטיפול" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'};animation-delay:${-(loopN++) * 2}s">
         <span class="loop-tag" aria-hidden="true" style="--d:${-(loopN - 1) * 2}s"><b class="t-before">לפני</b><b class="t-after">אחרי</b></span>` : ''}
         <span class="tile-cap"><strong>${it.title}</strong><small>${it.service}</small></span>
         <span class="tile-zoom" aria-hidden="true">+</span>
       </button>`).join('')) + `
       <a class="tile tile-cta reveal" style="grid-area:x" href="booking.html">
-        <img src="assets/brand/logo-white-nophone.png" alt="" aria-hidden="true">
+        <img src="assets/brand/logo-white-nophone.webp" alt="" aria-hidden="true" loading="lazy" width="520" height="244">
         <span><strong>הכלב שלכם הבא בגלריה?</strong><small>קבעו תור אונליין ←</small></span>
       </a>`;
 
   function build() {
     const grid = document.querySelector('#gallery-grid');
     if (!grid) return;
-    grid.innerHTML = tilesHTML();
+    if (!grid.querySelector('.tile')) grid.innerHTML = tilesHTML(); // תוכן שהוטמע מראש לא נבנה מחדש
     grid.addEventListener('click', (e) => { const t = e.target.closest('button.tile'); if (t) open(+t.dataset.i); });
   }
 
@@ -64,11 +64,11 @@
     const it = ITEMS[cur];
     const media = it.before
       ? `<div class="ba ba-lb${it.flip ? ' flip' : ''}" style="--pos:50%">
-          <div class="ba-layer ba-after"><img src="${it.img}" alt="${esc(it.title)} — אחרי"></div>
-          <div class="ba-layer ba-before"><img src="${it.before}" alt="${esc(it.title)} — לפני"></div>
+          <div class="ba-layer ba-after"><img src="${it.img}" srcset="${Gili.srcset(it.img)}" sizes="(max-width: 860px) 100vw, 800px" alt="${esc(it.title)} — אחרי"></div>
+          <div class="ba-layer ba-before"><img src="${it.before}" srcset="${Gili.srcset(it.before)}" sizes="(max-width: 860px) 100vw, 800px" alt="${esc(it.title)} — לפני"></div>
           <div class="ba-handle"><span>⇆</span></div>
           <input type="range" min="0" max="100" value="50" aria-label="השוואת לפני ואחרי"></div>`
-      : `<div class="lb-img"><img src="${it.img}" alt="${esc(it.title)}"></div>`;
+      : `<div class="lb-img"><img src="${it.img}" srcset="${Gili.srcset(it.img)}" sizes="(max-width: 860px) 100vw, 800px" alt="${esc(it.title)}"></div>`;
     box.innerHTML = `
       <div class="lb-panel">
         <button class="lb-x" data-close aria-label="סגירה">✕</button>
