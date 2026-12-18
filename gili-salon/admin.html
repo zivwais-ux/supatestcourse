@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>ניהול — המספריים של גילי</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="page-admin">
+<header class="site-header scrolled">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="brand-mark" data-paw></span><span class="brand-text"><strong>ניהול · המספריים של גילי</strong><small>תורים · לקוחות · הודעות</small></span></a>
+    <div class="admin-head-actions"><span class="mode-pill" id="mode-pill"></span><button class="btn btn-ghost-dark btn-sm" id="logout" hidden>יציאה</button></div>
+  </div>
+</header>
+
+<main class="admin wrap">
+  <!-- כניסה -->
+  <section class="login" id="login" hidden>
+    <div class="login-card">
+      <div class="login-paw" data-paw></div>
+      <h1>כניסה לניהול</h1>
+      <form id="login-form">
+        <label class="field" id="email-field" hidden><span>אימייל</span><input name="email" type="email" autocomplete="username" dir="ltr"></label>
+        <label class="field"><span id="pw-label">קוד כניסה</span><input name="pw" type="password" autocomplete="current-password" dir="ltr" required></label>
+        <p class="form-error" id="login-err" hidden></p>
+        <button class="btn btn-primary btn-lg" type="submit">כניסה</button>
+        <p class="muted small" id="login-hint"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- לוח -->
+  <section id="dash" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-tab="appts">תורים</button>
+      <button class="tab" data-tab="customers">לקוחות</button>
+      <button class="tab" data-tab="sms">הודעות SMS</button>
+    </div>
+
+    <div class="panel" data-panel="appts">
+      <div class="toolbar">
+        <div class="seg small"><button class="seg-btn active" data-f="upcoming">קרובים</button><button class="seg-btn" data-f="today">היום</button><button class="seg-btn" data-f="past">עבר</button><button class="seg-btn" data-f="all">הכל</button></div>
+        <input class="search" id="q-appts" placeholder="חיפוש לפי שם, חיה או טלפון…">
+      </div>
+      <div class="table-wrap"><table class="tbl"><thead><tr><th>מועד</th><th>לקוח</th><th>חיה</th><th>טיפול</th><th>סטטוס</th><th></th></tr></thead><tbody id="appts-body"></tbody></table></div>
+      <p class="muted center" id="appts-empty" hidden>אין תורים להצגה.</p>
+    </div>
+
+    <div class="panel" data-panel="customers" hidden>
+      <div class="toolbar"><input class="search" id="q-cust" placeholder="חיפוש לקוח…"></div>
+      <div class="cust-list" id="cust-list"></div>
+    </div>
+
+    <div class="panel" data-panel="sms" hidden>
+      <p class="muted" id="sms-note"></p>
+      <div class="sms-log" id="sms-log"></div>
+    </div>
+
+    <p class="muted small admin-foot" id="admin-foot"></p>
+  </section>
+</main>
+
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/common.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
