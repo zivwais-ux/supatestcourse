@@ -185,7 +185,7 @@ body.loaded .hero-phone-wrap { opacity: 1; transform: none; }
 /* גלריה */
 .gallery { background: var(--ink); color: #C9D6E7; }
 .gallery h2 { color: #fff; } .gallery .section-head p { color: #8FA3BD; }
-.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 260px; gap: 14px; grid-template-areas: "a b b c" "a d e c" "f g h i" "f j k i" "x x x x"; }
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 280px; gap: 14px; grid-template-areas: "a b b c" "a d e c" "f d g j" "f h i j" "k k x x"; }
 .tile { position: relative; display: block; border: 0; padding: 0; margin: 0; border-radius: 22px; overflow: hidden; cursor: pointer; background: var(--navy); color: #fff; text-align: start; font-family: inherit; text-decoration: none; isolation: isolate; }
 .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
 .tile:hover > img { transform: scale(1.06); }
@@ -193,6 +193,15 @@ body.loaded .hero-phone-wrap { opacity: 1; transform: none; }
 .tile-cap { position: absolute; z-index: 2; inset: auto 22px 20px 22px; display: flex; flex-direction: column; transform: translateY(8px); opacity: .92; transition: .5s var(--ease); }
 .tile:hover .tile-cap { transform: none; opacity: 1; }
 .tile-cap strong { font-size: 1.12rem; font-weight: 600; } .tile-cap small { color: #B9C8DB; font-size: .86rem; }
+/* לופ לפני ← אחרי בתוך הגלריה */
+.tile > img.loop-before { z-index: 0; animation: loopFade 6s ease-in-out infinite; }
+@keyframes loopFade { 0%, 38% { opacity: 1; } 50%, 88% { opacity: 0; } 100% { opacity: 1; } }
+.loop-tag { position: absolute; z-index: 2; top: 16px; inset-inline-start: 16px; display: grid; }
+.loop-tag b { grid-area: 1 / 1; font-size: .85rem; font-weight: 600; padding: 7px 14px; border-radius: 99px; text-align: center; animation: 6s ease-in-out infinite; animation-delay: var(--d); }
+.loop-tag .t-before { background: rgba(10, 26, 47, .75); color: #fff; backdrop-filter: blur(6px); animation-name: tagBefore; }
+.loop-tag .t-after { background: #fff; color: var(--ink); animation-name: tagAfter; }
+@keyframes tagBefore { 0%, 40% { opacity: 1; transform: none; } 48%, 90% { opacity: 0; transform: translateY(-6px); } 98%, 100% { opacity: 1; transform: none; } }
+@keyframes tagAfter { 0%, 40% { opacity: 0; transform: translateY(6px); } 48%, 90% { opacity: 1; transform: none; } 98%, 100% { opacity: 0; transform: translateY(6px); } }
 .tile-badge { position: absolute; z-index: 2; top: 16px; inset-inline-start: 16px; font-size: .78rem; font-weight: 600; color: var(--ink); background: #fff; padding: 6px 12px; border-radius: 99px; }
 .tile-zoom { position: absolute; z-index: 2; top: 14px; inset-inline-end: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .16); backdrop-filter: blur(8px); font-size: 1.4rem; font-weight: 300; opacity: 0; transform: scale(.6); transition: .4s var(--ease); }
 .tile:hover .tile-zoom { opacity: 1; transform: none; }
@@ -576,7 +585,7 @@ body.loaded .hero-phone-wrap { opacity: 1; transform: none; }
   .transform-grid, .about-grid, .visit-grid, .services-grid, .process-grid, .reviews-grid, .faq-grid, .day-layout { grid-template-columns: minmax(0, 1fr); gap: 46px; }
   .services-head, .rv-summary { position: static; }
   .ba-hero { max-width: 520px; }
-  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 230px; grid-template-areas: "a c" "a c" "b b" "d e" "f i" "f i" "g h" "j k" "x x"; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; grid-template-areas: "a c" "a c" "b b" "d e" "d g" "f j" "f j" "h i" "k k" "x x"; }
   .about-media { min-height: 480px; max-width: 520px; width: 100%; margin-inline: auto; }
   .foot { grid-template-columns: minmax(0, 1fr); }
   .bk { grid-template-columns: minmax(0, 1fr); }
@@ -624,4 +633,5 @@ body.loaded .hero-phone-wrap { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; } .paw-walk { display: none; }
+  .tile > img.loop-before, .loop-tag .t-before { display: none; } .loop-tag .t-after { opacity: 1 !important; }
 }

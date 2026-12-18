@@ -15,20 +15,22 @@
     { id: 'f', area: 'f', kind: 'cat', title: 'בריטי כחול', service: 'טיפוח וגזירה לחתולים', img: 'assets/img/cat-gray.jpg', pos: '50% 35%' },
     { id: 'g', area: 'g', kind: 'dog', title: 'מלטיפו', service: 'תספורת טדי בר', img: 'assets/img/maltipoo.jpg', pos: '50% 35%' },
     { id: 'h', area: 'h', kind: 'dog', title: 'יצא מאושר', service: 'רחצה וטיפוח', img: 'assets/img/black-dog-sit.jpg', pos: '50% 25%' },
-    { id: 'i', area: 'i', kind: 'cat', title: 'סקוטיש פולד', service: 'טיפוח וגזירה לחתולים', img: 'assets/img/cat-fold.jpg', pos: '50% 40%' },
+    { id: 'i', area: 'i', kind: 'cat', title: 'סקוטיש פולד', service: 'טיפוח וגזירה לחתולים', img: 'assets/img/cat-fold.jpg', pos: '50% 38%' },
     { id: 'j', area: 'j', kind: 'dog', title: 'פודל משמש', service: 'לפני ואחרי · עיצוב פנים וגוף', img: 'assets/img/apricot-after.jpg', before: 'assets/img/apricot-before.jpg', pos: '50% 40%', flip: true },
     { id: 'k', area: 'k', kind: 'dog', title: 'זנב מכשכש', service: 'אחרי הביקור אצל גילי', img: 'assets/img/black-dog-stand.jpg', pos: '50% 28%' }
   ];
 
   const esc = (s) => String(s).replace(/"/g, '&quot;');
 
-  const tilesHTML = () => ITEMS.map((it, i) => `
-      <button class="tile reveal" style="grid-area:${it.area};transition-delay:${(i % 3) * 80}ms" data-i="${i}" aria-label="${esc(it.title)} — ${esc(it.service)}">
+  let loopN = 0;
+  const tilesHTML = () => (loopN = 0, ITEMS.map((it, i) => `
+      <button class="tile reveal${it.before ? ' tile-loop' : ''}" style="grid-area:${it.area};transition-delay:${(i % 3) * 80}ms" data-i="${i}" aria-label="${esc(it.title)} — ${esc(it.service)}">
         <img src="${it.img}" alt="${esc(it.title)}, ${esc(it.service)} — המספריים של גילי, מודיעין" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'}">
-        ${it.before ? '<span class="tile-badge">לפני / אחרי ⇆</span>' : ''}
+        ${it.before ? `<img class="loop-before" src="${it.before}" alt="${esc(it.title)} לפני הטיפול" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'};animation-delay:${-(loopN++) * 2}s">
+        <span class="loop-tag" aria-hidden="true" style="--d:${-(loopN - 1) * 2}s"><b class="t-before">לפני</b><b class="t-after">אחרי</b></span>` : ''}
         <span class="tile-cap"><strong>${it.title}</strong><small>${it.service}</small></span>
         <span class="tile-zoom" aria-hidden="true">+</span>
-      </button>`).join('') + `
+      </button>`).join('')) + `
       <a class="tile tile-cta reveal" style="grid-area:x" href="booking.html">
         <img src="assets/brand/logo-white-nophone.png" alt="" aria-hidden="true">
         <span><strong>הכלב שלכם הבא בגלריה?</strong><small>קבעו תור אונליין ←</small></span>
