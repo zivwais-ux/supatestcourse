@@ -35,3 +35,10 @@ supabase secrets set SMS_PROVIDER=twilio SMS_FROM=... TWILIO_ACCOUNT_SID=... TWI
 - **סרטונים**: סרטוני הפייסבוק מוטמעים מתוך `reels` ב-`js/config.js` (בטלפון שבבאנר ובאזור "גילי בפעולה").
 - **סרטון רקע לבאנר (לא חובה)**: קובץ `assets/video/hero.mp4` יחליף אוטומטית את מצגת התמונות ברקע.
 - **מחירים ומשכי טיפול**: `js/config.js` → `services` (משכים משוערים, בלי מחירים).
+
+## SEO
+- כתובת האתר הקבועה מופיעה כרגע כ-`https://gilis-scissors.vercel.app`. כשיהיה דומיין, מחליפים אותה ב-`index.html` (canonical, og, JSON-LD), `booking.html`, `robots.txt` ו-`sitemap.xml`.
+- נתונים מובנים (JSON-LD): `PetGroomer` (כתובת, שעות, טלפון, שירותים, קישור לקביעת תור), `WebSite`, `FAQPage`. הדירוג והביקורות מגוגל **לא** מסומנים ב-Schema בכוונה: לפי ההנחיות של גוגל אסור לסמן ביקורות שנלקחו מאתר אחר.
+- התוכן שנבנה ב-JS (טיפולים, גלריה, ביקורות) מוטמע גם ב-HTML. אחרי שינוי ב-`js/config.js` או בגלריה מריצים: `node tools/prerender.cjs`.
+- `admin.html` חסום לסריקה (`robots.txt` + `noindex`).
+- כרגע הפריסה ב-Vercel מוגנת ומחזירה `noindex`. לפני העלייה לאוויר: מבטלים את Deployment Protection בפרויקט ומחברים דומיין.

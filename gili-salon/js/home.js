@@ -32,10 +32,12 @@
   /* ----- סרטוני פייסבוק במסגרות טלפון ----- */
   function reels() {
     const list = C.reels || [];
-    document.querySelectorAll('[data-reel]').forEach((ph) => {
-      const href = list[+ph.dataset.reel]; if (!href) return;
+    const phones = () => document.querySelectorAll('[data-reel]').forEach((ph) => {
+      const href = list[+ph.dataset.reel]; if (!href || getComputedStyle(ph.parentElement).display === 'none') return;
       ph.querySelector('.phone-screen').innerHTML = fbFrame(href, true);
     });
+    // נטען אחרי שהעמוד מוכן, כדי שהסרטון לא יאט את הטעינה הראשונה
+    window.addEventListener('load', () => setTimeout(phones, 1200), { once: true });
     const row = document.getElementById('reel-row');
     if (!row) return;
     row.innerHTML = list.map((href, i) => `
@@ -49,7 +51,10 @@
   function services() {
     const wrap = document.getElementById('service-cards');
     if (!wrap) return;
-    wrap.innerHTML = C.services.map((s, i) => `
+    wrap.innerHTML = servicesHTML();
+  }
+  function servicesHTML() {
+    return C.services.map((s, i) => `
       <li class="reveal" style="transition-delay:${i * 60}ms"><a class="menu-item" href="booking.html?service=${s.id}">
         <span class="m-ico">${Gili.icon(s.icon)}</span>
         <span class="m-body"><b>${s.name}</b><small>${s.desc}</small></span>
@@ -64,15 +69,18 @@
     const sec = document.querySelector('.reviews');
     if (!box) return;
     if (!list.length) { sec.classList.add('rv-empty'); return; }
+    box.innerHTML = reviewsHTML(list);
+    const more = document.getElementById('rv-more');
+    if (more && list.length > 6) { more.hidden = false; more.onclick = () => { sec.classList.add('rv-all'); box.querySelectorAll('.rv-extra').forEach((el) => el.classList.add('in')); more.hidden = true; }; }
+  }
+  function reviewsHTML(list) {
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    box.innerHTML = list.map((r, i) => `
+    return list.map((r, i) => `
       <figure class="rv reveal ${i >= 6 ? 'rv-extra' : ''}" style="transition-delay:${(i % 3) * 80}ms">
         <span class="rv-stars" aria-label="${r.stars || 5} מתוך 5">${'★'.repeat(r.stars || 5)}</span>
         <blockquote>${esc(r.text)}</blockquote>
         <figcaption><span class="avatar">${esc((r.name || '?').trim()[0])}</span><span><b>${esc(r.name)}</b><small>${esc(r.when || '')} · ביקורת בגוגל</small></span></figcaption>
       </figure>`).join('');
-    const more = document.getElementById('rv-more');
-    if (more && list.length > 6) { more.hidden = false; more.onclick = () => { sec.classList.add('rv-all'); box.querySelectorAll('.rv-extra').forEach((el) => el.classList.add('in')); more.hidden = true; }; }
   }
 
   /* ----- סליידר לפני/אחרי מרכזי + החלפת דוגמה ----- */
@@ -106,6 +114,8 @@
       if (media && y < window.innerHeight) media.style.transform = `translateY(${y * 0.25}px)`;
     }, { passive: true });
   }
+
+  window.Gili = Object.assign(window.Gili || {}, { home: { servicesHTML, reviewsHTML } });
 
   document.addEventListener('DOMContentLoaded', () => {
     services(); reels(); reviews(); transform(); heroSlides(); heroVideo(); parallax();

@@ -22,12 +22,9 @@
 
   const esc = (s) => String(s).replace(/"/g, '&quot;');
 
-  function build() {
-    const grid = document.querySelector('#gallery-grid');
-    if (!grid) return;
-    grid.innerHTML = ITEMS.map((it, i) => `
+  const tilesHTML = () => ITEMS.map((it, i) => `
       <button class="tile reveal" style="grid-area:${it.area};transition-delay:${(i % 3) * 80}ms" data-i="${i}" aria-label="${esc(it.title)} — ${esc(it.service)}">
-        <img src="${it.img}" alt="${esc(it.title)}" loading="lazy" style="object-position:${it.pos || '50% 50%'}">
+        <img src="${it.img}" alt="${esc(it.title)}, ${esc(it.service)} — המספריים של גילי, מודיעין" loading="lazy" decoding="async" style="object-position:${it.pos || '50% 50%'}">
         ${it.before ? '<span class="tile-badge">לפני / אחרי ⇆</span>' : ''}
         <span class="tile-cap"><strong>${it.title}</strong><small>${it.service}</small></span>
         <span class="tile-zoom" aria-hidden="true">+</span>
@@ -36,6 +33,11 @@
         <img src="assets/brand/logo-white-nophone.png" alt="" aria-hidden="true">
         <span><strong>הכלב שלכם הבא בגלריה?</strong><small>קבעו תור אונליין ←</small></span>
       </a>`;
+
+  function build() {
+    const grid = document.querySelector('#gallery-grid');
+    if (!grid) return;
+    grid.innerHTML = tilesHTML();
     grid.addEventListener('click', (e) => { const t = e.target.closest('button.tile'); if (t) open(+t.dataset.i); });
   }
 
@@ -104,5 +106,5 @@
   }
 
   document.addEventListener('DOMContentLoaded', build);
-  window.Gili = Object.assign(window.Gili || {}, { gallery: { ITEMS }, bindBA });
+  window.Gili = Object.assign(window.Gili || {}, { gallery: { ITEMS, tilesHTML }, bindBA });
 })();
