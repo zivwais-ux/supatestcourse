@@ -58,6 +58,21 @@
       </a></li>`).join('');
   }
 
+  /* ----- ביקורות (מוצגות רק ביקורות אמיתיות מתוך config.reviews) ----- */
+  function reviews() {
+    const box = document.getElementById('rv-list'), list = C.reviews || [];
+    const sec = document.querySelector('.reviews');
+    if (!box) return;
+    if (!list.length) { sec.classList.add('rv-empty'); return; }
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    box.innerHTML = list.map((r, i) => `
+      <figure class="rv reveal" style="transition-delay:${(i % 3) * 80}ms">
+        <span class="rv-stars" aria-label="${r.stars || 5} מתוך 5">${'★'.repeat(r.stars || 5)}</span>
+        <blockquote>${esc(r.text)}</blockquote>
+        <figcaption><span class="avatar">${esc((r.name || '?').trim()[0])}</span><span><b>${esc(r.name)}</b><small>${esc(r.when || '')} · ביקורת בגוגל</small></span></figcaption>
+      </figure>`).join('');
+  }
+
   /* ----- סליידר לפני/אחרי מרכזי + החלפת דוגמה ----- */
   const PAIRS = {
     red: { a: 'assets/img/red-after.jpg', b: 'assets/img/red-before.jpg', t: 'פודל טוי' },
@@ -91,7 +106,7 @@
   }
 
   document.addEventListener('DOMContentLoaded', () => {
-    services(); reels(); transform(); heroSlides(); heroVideo(); parallax();
+    services(); reels(); reviews(); transform(); heroSlides(); heroVideo(); parallax();
     requestAnimationFrame(() => document.body.classList.add('loaded'));
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
     document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));

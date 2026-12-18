@@ -108,6 +108,7 @@
     document.querySelectorAll('[data-ig]').forEach((a) => { a.href = b.instagram; a.target = '_blank'; a.rel = 'noopener'; });
     document.querySelectorAll('[data-waze]').forEach((a) => { a.href = 'https://waze.com/ul?q=' + encodeURIComponent('עמק החולה 32 מודיעין') + '&navigate=yes'; a.target = '_blank'; a.rel = 'noopener'; });
     document.querySelectorAll('[data-map]').forEach((a) => { a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('עמק החולה 32 מודיעין מכבים רעות'); a.target = '_blank'; a.rel = 'noopener'; });
+    document.querySelectorAll('[data-greviews]').forEach((a) => { a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('המספריים של גילי עמק החולה 32 מודיעין'); a.target = '_blank'; a.rel = 'noopener'; });
     document.querySelectorAll('[data-year]').forEach((e) => { e.textContent = new Date().getFullYear(); });
     document.querySelectorAll('[data-icon]').forEach((e) => { e.innerHTML = icon(e.dataset.icon) + e.innerHTML; });
   }
