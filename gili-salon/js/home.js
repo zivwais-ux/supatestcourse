@@ -50,16 +50,12 @@
     const wrap = document.getElementById('service-cards');
     if (!wrap) return;
     wrap.innerHTML = C.services.map((s, i) => `
-      <a class="card reveal" href="booking.html?service=${s.id}" style="transition-delay:${(i % 3) * 80}ms">
-        <span class="card-num">0${i + 1}</span>
-        <span class="card-ico">${Gili.icon(s.icon)}</span>
-        <h3>${s.name}</h3>
-        <p>${s.desc}</p>
-        <span class="card-foot">
-          <span class="card-meta">${s.pet === 'cat' ? '🐱 חתולים' : '🐶 כלבים'} · ${dur(s.duration)}</span>
-          <span class="card-go">לקביעת תור ${Gili.icon('arrow')}</span>
-        </span>
-      </a>`).join('');
+      <li class="reveal" style="transition-delay:${i * 60}ms"><a class="menu-item" href="booking.html?service=${s.id}">
+        <span class="m-ico">${Gili.icon(s.icon)}</span>
+        <span class="m-body"><b>${s.name}</b><small>${s.desc}</small></span>
+        <span class="m-meta">${s.pet === 'cat' ? 'חתולים' : 'כלבים'}<br>${dur(s.duration)}</span>
+        <span class="m-go">${Gili.icon('arrow')}</span>
+      </a></li>`).join('');
   }
 
   /* ----- סליידר לפני/אחרי מרכזי + החלפת דוגמה ----- */

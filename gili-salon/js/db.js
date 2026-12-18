@@ -58,7 +58,7 @@
   };
 
   function seedDemo() {
-    if (LS.get('seeded', false)) return;
+    if (LS.get('seeded2', false)) return;
     const today = new Date();
     const mk = (offset, time, serviceId, owner, phone, pet, type, breed, status) => {
       const d = new Date(today); d.setDate(d.getDate() + offset);
@@ -70,9 +70,13 @@
       mk(0, '09:00', 'dog-full', 'מיכל כהן', '0501234567', 'בובי', 'dog', 'פודל מיניאטורי', 'confirmed'),
       mk(1, '10:30', 'dog-deshed', 'דני לוי', '0527654321', 'לונה', 'dog', 'האסקי סיבירי', 'confirmed'),
       mk(1, '13:00', 'cat-groom', 'נועה ברק', '0541112233', 'מיצי', 'cat', 'פרסי', 'confirmed'),
-      mk(2, '08:00', 'dog-bath', 'רונית אביב', '0589988776', 'צ׳רלי', 'dog', 'קוקר ספניאל', 'confirmed')
+      mk(2, '08:00', 'dog-bath', 'רונית אביב', '0589988776', 'צ׳רלי', 'dog', 'קוקר ספניאל', 'confirmed'),
+      mk(0, '12:00', 'dog-bath', 'יעל שחר', '0523344556', 'שוקו', 'dog', 'לברדור', 'confirmed'),
+      mk(3, '09:30', 'dog-show', 'עומר גל', '0546677889', 'סטאר', 'dog', 'שיצו', 'confirmed'),
+      mk(-3, '10:00', 'dog-full', 'מיכל כהן', '0501234567', 'בובי', 'dog', 'פודל מיניאטורי', 'done'),
+      mk(-2, '14:00', 'cat-groom', 'נועה ברק', '0541112233', 'מיצי', 'cat', 'פרסי', 'done')
     ]);
-    LS.set('seeded', true);
+    LS.set('seeded2', true);
   }
 
   const local = {
@@ -117,7 +121,7 @@
     },
     async saveCustomerNote(phone, text) { const n = LS.get('customerNotes', {}); n[phone] = text; LS.set('customerNotes', n); },
     async smsLog() { return LS.get('sms', []); },
-    async resetDemo() { ['appointments', 'sms', 'customerNotes', 'seeded'].forEach((k) => localStorage.removeItem('gili.' + k)); }
+    async resetDemo() { ['appointments', 'sms', 'customerNotes', 'seeded', 'seeded2'].forEach((k) => localStorage.removeItem('gili.' + k)); }
   };
 
   /* -------------------- Supabase (REST + RPC) -------------------- */

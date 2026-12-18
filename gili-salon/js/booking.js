@@ -1,128 +1,184 @@
 /* ============================================================
-   אשף קביעת תור: שירות → מועד → פרטים → אישור
+   אשף קביעת תור: טיפול → מועד → פרטים → אישור
    ============================================================ */
 (function () {
   const C = window.GILI_CONFIG, { db, util: U } = window.Gili;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const state = { step: 1, pet: 'dog', service: null, date: null, time: null };
+  const ICON = (n) => Gili.icon(n);
 
-  const durText = (m) => (m < 60 ? `${m} דקות` : m === 60 ? 'שעה' : `${Math.floor(m / 60)}${m % 60 ? ' וחצי' : ''} שעות`.replace('2 שעות', 'שעתיים'));
+  const durText = (m) => ({ 60: 'כשעה', 90: 'כשעה וחצי', 120: 'כשעתיים', 150: 'כשעתיים וחצי' }[m] || `כ-${m} דק׳`);
   const fmtDate = (d) => `יום ${U.DAYS[d.getDay()]}, ${d.getDate()}.${d.getMonth() + 1}`;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ----- שלב 1 ----- */
+  /* ----- שלב 1: טיפול ----- */
   function renderServices() {
     const list = C.services.filter((s) => s.pet === state.pet);
-    $('#svc-list').innerHTML = list.map((s) => `
-      <button type="button" class="svc ${state.service === s.id ? 'active' : ''}" data-id="${s.id}" role="radio" aria-checked="${state.service === s.id}">
-        <span class="svc-ico">${Gili.icon(s.icon)}</span>
+    $('#svc-list').innerHTML = list.map((s, i) => `
+      <button type="button" class="svc ${state.service === s.id ? 'active' : ''}" style="--i:${i}" data-id="${s.id}" role="radio" aria-checked="${state.service === s.id}">
+        <span class="svc-ico">${ICON(s.icon)}</span>
         <span class="svc-body"><strong>${s.name}</strong><small>${s.desc}</small></span>
         <span class="svc-dur">${durText(s.duration)}</span>
+        <span class="svc-check">${ICON('check')}</span>
       </button>`).join('');
   }
   $('#svc-list').addEventListener('click', (e) => {
     const b = e.target.closest('.svc'); if (!b) return;
-    state.service = b.dataset.id; state.time = null; renderServices(); updateSummary();
-    if (state.date) loadSlots();
+    state.service = b.dataset.id; state.time = null;
+    $$('.svc').forEach((x) => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-checked', on); });
+    updateSummary(); clearWarn();
   });
   $$('.seg-btn').forEach((b) => b.addEventListener('click', () => {
-    state.pet = b.dataset.pet; $$('.seg-btn').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-checked', x === b); });
+    if (state.pet === b.dataset.pet) return;
+    state.pet = b.dataset.pet;
+    $$('.seg-btn').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-checked', x === b); });
     if (state.service && U.svc(state.service).pet !== state.pet) { state.service = null; state.time = null; }
     renderServices(); updateSummary();
   }));
 
-  /* ----- שלב 2 ----- */
+  /* ----- שלב 2: יום ושעה ----- */
   function renderDays() {
     const today = new Date(); today.setHours(0, 0, 0, 0);
-    let html = '';
+    let html = '', k = 0;
     for (let i = 0; i < C.booking.daysAhead; i++) {
       const d = new Date(today); d.setDate(today.getDate() + i);
       const open = C.booking.openDays.includes(d.getDay());
       if (!open && i > 6) continue;
-      const k = U.dateKey(d);
-      html += `<button type="button" class="day ${open ? '' : 'closed'} ${state.date === k ? 'active' : ''}" data-k="${k}" ${open ? '' : 'disabled'} role="option" aria-selected="${state.date === k}">
-        <small>${U.DAYS[d.getDay()]}</small><b>${d.getDate()}</b><small>${d.toLocaleDateString('he-IL', { month: 'short' })}</small>${open ? '' : '<em>סגור</em>'}</button>`;
+      const key = U.dateKey(d);
+      html += `<button type="button" class="day ${open ? '' : 'closed'} ${state.date === key ? 'active' : ''}" style="--i:${k++}" data-k="${key}" ${open ? '' : 'disabled'} role="option" aria-selected="${state.date === key}">
+        <small>${i === 0 ? 'היום' : i === 1 ? 'מחר' : U.DAYS[d.getDay()]}</small><b>${d.getDate()}</b><small>${open ? d.toLocaleDateString('he-IL', { month: 'short' }) : '<em>סגור</em>'}</small></button>`;
     }
     $('#days').innerHTML = html;
   }
   $('#days').addEventListener('click', (e) => {
     const b = e.target.closest('.day'); if (!b || b.disabled) return;
-    state.date = b.dataset.k; state.time = null; renderDays(); loadSlots(); updateSummary();
+    state.date = b.dataset.k; state.time = null;
+    $$('.day').forEach((x) => { const on = x === b; x.classList.toggle('active', on); x.setAttribute('aria-selected', on); });
+    loadSlots(); updateSummary(); clearWarn();
   });
 
   async function loadSlots() {
     const box = $('#slots'), msg = $('#slots-msg');
     if (!state.date) return;
-    msg.hidden = false; msg.textContent = 'טוען שעות פנויות…'; box.innerHTML = '';
+    msg.hidden = true;
+    box.className = 'skeleton'; box.innerHTML = '<i></i>'.repeat(12);
     try {
-      const booked = await db.bookedRanges(state.date);
+      const [booked] = await Promise.all([db.bookedRanges(state.date), new Promise((r) => setTimeout(r, 350))]);
       const slots = U.slotsFor(U.parseKey(state.date), state.service, booked);
       const free = slots.filter((s) => s.free);
-      msg.hidden = free.length > 0;
-      if (!free.length) msg.textContent = 'אין שעות פנויות ביום הזה — נסו יום אחר או התקשרו: 052-6717724';
-      box.innerHTML = slots.map((s) => `<button type="button" class="slot ${state.time === s.time ? 'active' : ''}" data-t="${s.time}" ${s.free ? '' : 'disabled'} role="option" aria-selected="${state.time === s.time}">${s.time}</button>`).join('');
-    } catch (err) { msg.textContent = 'לא הצלחנו לטעון שעות. נסו שוב או התקשרו אלינו.'; }
+      box.className = 'slots';
+      if (!free.length) { box.innerHTML = ''; msg.hidden = false; msg.textContent = 'אין שעות פנויות ביום הזה. נסו יום אחר, או התקשרו: 052-6717724'; return; }
+      box.innerHTML = slots.map((s, i) => `<button type="button" class="slot ${state.time === s.time ? 'active' : ''}" style="--i:${i}" data-t="${s.time}" ${s.free ? '' : 'disabled'} role="option" aria-selected="${state.time === s.time}" ${s.free ? '' : 'aria-label="' + s.time + ' תפוס"'}>${s.time}</button>`).join('');
+    } catch (err) {
+      box.className = 'slots'; box.innerHTML = ''; msg.hidden = false; msg.textContent = 'לא הצלחנו לטעון שעות. נסו שוב או התקשרו אלינו.';
+    }
   }
   $('#slots').addEventListener('click', (e) => {
     const b = e.target.closest('.slot'); if (!b || b.disabled) return;
-    state.time = b.dataset.t; $$('.slot').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); }); updateSummary();
+    state.time = b.dataset.t;
+    $$('.slot').forEach((x) => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    updateSummary(); clearWarn();
   });
 
-  /* ----- ניווט בין שלבים ----- */
+  /* ----- מעבר בין שלבים ----- */
   function go(n) {
+    const back = n < state.step;
     state.step = n;
-    $$('.bstep').forEach((s) => { s.hidden = +s.dataset.step !== n; });
+    $$('.bstep').forEach((s) => {
+      const on = +s.dataset.step === n;
+      s.hidden = !on;
+      if (on) { s.classList.toggle('back', back); s.style.animation = 'none'; s.offsetHeight; s.style.animation = ''; }
+    });
     $$('#stepper li').forEach((li) => { const s = +li.dataset.s; li.classList.toggle('active', s === n); li.classList.toggle('done', s < n); });
-    window.scrollTo({ top: $('#stepper').offsetTop - 90, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
     if (n === 2) { renderDays(); if (state.date) loadSlots(); }
+    if (n === 3) setTimeout(() => $('#f-owner').focus({ preventScroll: true }), 400);
   }
-  function flash(el, text) { const h = el.closest('.bstep'); let n = h.querySelector('.step-warn'); if (!n) { n = document.createElement('p'); n.className = 'step-warn'; h.querySelector('.nav-row').before(n); } n.textContent = text; }
+  function warn(text) {
+    const step = $(`.bstep[data-step="${state.step}"]`);
+    let n = step.querySelector('.step-warn');
+    if (!n) { n = document.createElement('p'); n.className = 'step-warn'; n.setAttribute('role', 'alert'); step.querySelector('.nav-row').before(n); }
+    n.textContent = text; n.style.animation = 'none'; n.offsetHeight; n.style.animation = '';
+  }
+  function clearWarn() { $$('.step-warn').forEach((n) => n.remove()); }
   $$('[data-next]').forEach((b) => b.addEventListener('click', () => {
-    if (state.step === 1 && !state.service) return flash(b, 'בחרו טיפול כדי להמשיך 🐾');
-    if (state.step === 2 && (!state.date || !state.time)) return flash(b, 'בחרו יום ושעה כדי להמשיך 🐾');
-    $$('.step-warn').forEach((n) => n.remove()); go(state.step + 1);
+    if (state.step === 1 && !state.service) return warn('בחרו טיפול כדי להמשיך');
+    if (state.step === 2 && !state.date) return warn('בחרו יום כדי להמשיך');
+    if (state.step === 2 && !state.time) return warn('בחרו שעה כדי להמשיך');
+    clearWarn(); go(state.step + 1);
   }));
-  $$('[data-back]').forEach((b) => b.addEventListener('click', () => go(state.step - 1)));
+  $$('[data-back]').forEach((b) => b.addEventListener('click', () => { clearWarn(); go(state.step - 1); }));
 
+  function setSum(id, text) {
+    const el = $(id); if (el.textContent === text) return;
+    el.textContent = text; el.classList.remove('flash'); el.offsetHeight; el.classList.add('flash');
+  }
   function updateSummary() {
     const s = state.service && U.svc(state.service);
-    $('#sum-service').textContent = s ? s.name : '—';
-    $('#sum-dur').textContent = s ? durText(s.duration) : '—';
-    $('#sum-when').textContent = state.date ? `${fmtDate(U.parseKey(state.date))}${state.time ? ' · ' + state.time : ''}` : '—';
+    setSum('#sum-service', s ? s.name : 'טרם נבחר');
+    setSum('#sum-dur', s ? durText(s.duration) : '—');
+    setSum('#sum-when', state.date ? `${fmtDate(U.parseKey(state.date))}${state.time ? ' · ' + state.time : ''}` : 'טרם נבחר');
   }
 
-  /* ----- שלב 3: אימות ושליחה ----- */
-  function setErr(input, msg) { const e = input.closest('.field').querySelector('.err'); e.textContent = msg || ''; input.classList.toggle('bad', !!msg); }
+  /* ----- שלב 3: אימות חי ושליחה ----- */
+  const rules = {
+    owner: (v) => (v.trim().length >= 2 ? '' : 'נשמח לשם מלא'),
+    phone: (v) => (U.validPhone(v) ? '' : 'מספר נייד ישראלי, למשל 050-1234567'),
+    pet: (v) => (v.trim() ? '' : 'איך קוראים לו או לה?')
+  };
+  function check(input, show = true) {
+    const msg = rules[input.name](input.value);
+    if (show) { input.closest('.field').querySelector('.err').textContent = msg; input.classList.toggle('bad', !!msg); }
+    return !msg;
+  }
+  ['owner', 'phone', 'pet'].forEach((n) => {
+    const el = $(`#book-form [name="${n}"]`);
+    el.addEventListener('blur', () => { if (el.value) check(el); });
+    el.addEventListener('input', () => { if (el.classList.contains('bad')) check(el); });
+  });
+  $('#f-phone').addEventListener('input', (e) => {
+    const d = e.target.value.replace(/\D/g, '').slice(0, 10);
+    e.target.value = d.length > 3 ? d.slice(0, 3) + '-' + d.slice(3) : d;
+  });
+
   $('#book-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const f = ev.target, v = (n) => f.elements[n].value.trim();
-    let ok = true;
-    if (v('owner').length < 2) { setErr(f.owner, 'נשמח לשם מלא'); ok = false; } else setErr(f.owner);
-    if (!U.validPhone(v('phone'))) { setErr(f.phone, 'מספר נייד ישראלי תקין, למשל 050-1234567'); ok = false; } else setErr(f.phone);
-    if (!v('pet')) { setErr(f.pet, 'איך קוראים לו/לה?'); ok = false; } else setErr(f.pet);
+    const f = ev.target;
+    const ok = ['owner', 'phone', 'pet'].map((n) => check(f.elements[n])).every(Boolean);
     $('[data-err-consent]').textContent = f.consent.checked ? '' : 'כדי לקבל אישור ותזכורת יש לאשר הודעות SMS';
-    if (!f.consent.checked) ok = false;
-    if (!ok) return;
+    if (!ok || !f.consent.checked) { const bad = f.querySelector('.bad'); if (bad) bad.focus(); return; }
 
     const btn = $('#submit-btn'), errBox = $('#form-error');
-    btn.disabled = true; btn.textContent = 'קובעים תור…'; errBox.hidden = true;
+    btn.disabled = true; btn.innerHTML = '<span class="spin"></span> קובעים את התור…'; errBox.hidden = true;
     try {
-      const appt = await db.create({ service: state.service, date: state.date, time: state.time,
-        owner: { name: v('owner'), phone: v('phone') }, pet: { name: v('pet'), type: state.pet, breed: v('breed') }, notes: v('notes') });
+      const v = (n) => f.elements[n].value.trim();
+      const [appt] = await Promise.all([
+        db.create({ service: state.service, date: state.date, time: state.time,
+          owner: { name: v('owner'), phone: v('phone') }, pet: { name: v('pet'), type: state.pet, breed: v('breed') }, notes: v('notes') }),
+        new Promise((r) => setTimeout(r, 700))
+      ]);
       showSuccess(appt);
     } catch (err) {
       errBox.textContent = err.message || 'משהו השתבש. נסו שוב או התקשרו: 052-6717724'; errBox.hidden = false;
       btn.disabled = false; btn.textContent = 'אישור וקביעת התור';
-      if (/נתפסה/.test(err.message)) { go(2); loadSlots(); }
+      if (/נתפסה/.test(err.message)) { state.time = null; updateSummary(); go(2); }
     }
   });
 
   function showSuccess(a) {
     const s = U.svc(a.service), d = U.parseKey(a.date);
-    $('.book-grid').hidden = true; $('#stepper').hidden = true; $('#success').hidden = false;
-    $('#ok-lead').textContent = `נתראה ב${fmtDate(d)} בשעה ${a.time}, ${a.pet.name} ייצא מצוין!`;
-    $('#ticket').innerHTML = `<div><small>טיפול</small><b>${s.name}</b></div><div><small>מועד</small><b>${fmtDate(d)} · ${a.time}</b></div><div><small>על שם</small><b>${a.owner.name} · ${a.pet.name}</b></div><div><small>כתובת</small><b>${C.business.address}</b></div>`;
-    $('#sms-preview').innerHTML = `<small>${db.mode === 'demo' ? 'דוגמה להודעת SMS שתישלח (מצב הדגמה — לא נשלחה בפועל)' : 'שלחנו לך SMS אישור'}</small><p>${U.smsText('confirmation', a)}</p><small>ויום לפני התור תגיע גם תזכורת.</small>`;
+    $('#book-form').hidden = true; $('#success').hidden = false;
+    $$('#stepper li').forEach((li) => { li.classList.remove('active'); li.classList.add('done'); });
+    $('#ok-lead').textContent = `נתראה ב${fmtDate(d)} בשעה ${a.time}. ${a.pet.name} ייצא מצוין.`;
+    $('#ticket').innerHTML = [['טיפול', s.name], ['מועד', `${fmtDate(d)} · ${a.time}`], ['על שם', `${a.owner.name} · ${a.pet.name}`], ['כתובת', 'עמק החולה 32, מרכז שרבט']]
+      .map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('');
+    const box = $('#sms-preview');
+    box.innerHTML = `<small>${db.mode === 'demo' ? 'כך תיראה הודעת ה-SMS (במצב הדגמה היא לא נשלחת בפועל)' : `נשלח SMS אל ${esc(a.owner.phone)}`}</small>
+      <div class="sms-bubble typing"><i></i><i></i><i></i></div>`;
+    setTimeout(() => {
+      box.querySelector('.sms-bubble').outerHTML = `<div class="sms-bubble">${esc(U.smsText('confirmation', a)).replace(/052-6717724/g, '052\u20116717724')}</div><small>ויום לפני התור תגיע תזכורת.</small>`;
+    }, 1500);
     $('#ics-btn').onclick = () => downloadIcs(a, s);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -132,18 +188,19 @@
     const st = new Date(d); st.setHours(h, m); const en = new Date(st.getTime() + s.duration * 60000);
     const f = (x) => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`;
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gili Scissors//HE', 'BEGIN:VEVENT', `UID:${a.id}@gili`, `DTSTAMP:${f(new Date())}`,
-      `DTSTART:${f(st)}`, `DTEND:${f(en)}`, `SUMMARY:${s.name} — ${a.pet.name} (המספריים של גילי)`, `LOCATION:${C.business.address}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      `DTSTART:${f(st)}`, `DTEND:${f(en)}`, `SUMMARY:${s.name} — ${a.pet.name} (המספריים של גילי)`, `LOCATION:${C.business.address}`,
+      'BEGIN:VALARM', 'TRIGGER:-PT2H', 'ACTION:DISPLAY', 'DESCRIPTION:תור במספריים של גילי', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
     const l = document.createElement('a'); l.href = url; l.download = 'gili-appointment.ics'; l.click(); URL.revokeObjectURL(url);
   }
 
-  /* ----- אתחול ----- */
   document.addEventListener('DOMContentLoaded', () => {
+    $$('.seg-btn').forEach((b) => { b.innerHTML = ICON(b.dataset.pet) + b.textContent; });
     const q = new URLSearchParams(location.search).get('service');
     const pre = q && U.svc(q);
     if (pre) { state.pet = pre.pet; state.service = pre.id; $$('.seg-btn').forEach((x) => { const on = x.dataset.pet === pre.pet; x.classList.toggle('active', on); x.setAttribute('aria-checked', on); }); }
     renderServices(); updateSummary();
-    if (db.mode === 'demo') { const n = $('#mode-note'); n.hidden = false; n.textContent = 'מצב הדגמה: התורים נשמרים בדפדפן בלבד ו-SMS מדומה. החיבור ל-Supabase ול-SMS מוכן להפעלה.'; }
+    if (db.mode === 'demo') { const n = $('#mode-note'); n.hidden = false; n.textContent = 'מצב הדגמה: התורים נשמרים בדפדפן בלבד וה-SMS מדומה.'; }
     if (pre) go(2);
   });
 })();
