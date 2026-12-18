@@ -66,11 +66,13 @@
     if (!list.length) { sec.classList.add('rv-empty'); return; }
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     box.innerHTML = list.map((r, i) => `
-      <figure class="rv reveal" style="transition-delay:${(i % 3) * 80}ms">
+      <figure class="rv reveal ${i >= 6 ? 'rv-extra' : ''}" style="transition-delay:${(i % 3) * 80}ms">
         <span class="rv-stars" aria-label="${r.stars || 5} מתוך 5">${'★'.repeat(r.stars || 5)}</span>
         <blockquote>${esc(r.text)}</blockquote>
         <figcaption><span class="avatar">${esc((r.name || '?').trim()[0])}</span><span><b>${esc(r.name)}</b><small>${esc(r.when || '')} · ביקורת בגוגל</small></span></figcaption>
       </figure>`).join('');
+    const more = document.getElementById('rv-more');
+    if (more && list.length > 6) { more.hidden = false; more.onclick = () => { sec.classList.add('rv-all'); box.querySelectorAll('.rv-extra').forEach((el) => el.classList.add('in')); more.hidden = true; }; }
   }
 
   /* ----- סליידר לפני/אחרי מרכזי + החלפת דוגמה ----- */
