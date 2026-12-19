@@ -1231,3 +1231,31 @@ body.deep .foot-cols a { color: var(--d-text); }
 body.deep .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 160px; z-index: 3; background: linear-gradient(to bottom, rgba(10, 26, 47, 0), #0A1A2F); pointer-events: none; }
 body.deep .hero { background: #0A1A2F; }
 @media (max-width: 1080px) { body.deep .site-nav .nav-book { background: linear-gradient(180deg, #3A6DF0, var(--blue)); } }
+
+/* ============================================================
+   זרימה כחולה — קשת טונאלית: כהה בבאנר, מתבהר לשיא קובלט באמצע העמוד
+   (סרטונים), ויורד חזרה לעומק בפוטר. בלי הילות דקורטיביות.
+   ============================================================ */
+body.deep {
+  background: #0A1A2F linear-gradient(180deg,
+    #0A1A2F 0%, #0A1A2F 7%, #0C2346 17%, #0F2B58 30%, #12346C 40%,
+    #163C7D 47%, #14377A 53%, #10306A 61%, #0D295A 70%, #0B2249 80%,
+    #091B3B 90%, #061128 97%, #050E20 100%);
+}
+body.deep .transform, body.deep .services, body.deep .gallery, body.deep .reels, body.deep .about,
+body.deep .process, body.deep .visit, body.deep .reviews { background: transparent; }
+body.deep .ba-frame::before { display: none; }
+body.deep .ba-frame { background: rgba(255, 255, 255, .06); box-shadow: 0 40px 80px -50px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .12) inset; }
+body.deep .ba-hero .ba-handle { box-shadow: 0 0 0 1px rgba(10, 26, 47, .25); }
+
+/* באנר: שורת אמון אחת במקום תווית מעל הכותרת */
+.hp-rate a { display: inline-flex; align-items: center; gap: 8px; color: #fff; text-decoration: none; font-weight: 500; }
+.hp-rate .stars { color: var(--blue-2); letter-spacing: 2px; font-size: .85rem; }
+.hp-rate a:hover { text-decoration: underline; }
+@media (max-width: 560px) { .hero-title .kicker { display: block; font-size: .95rem; margin-bottom: 10px; } .hero-title .line { font-size: clamp(1.8rem, 8.3vw, 2.5rem); } }
+
+/* מפה בגווני הכחול של האתר */
+body.deep .map-card iframe { filter: invert(.92) hue-rotate(190deg) saturate(.55) brightness(.92) contrast(.95); }
+
+/* כרטיסי זכוכית שקטים יותר כשהרקע מתבהר */
+body.deep .rv, body.deep .cred, body.deep .process-art { box-shadow: none; }
