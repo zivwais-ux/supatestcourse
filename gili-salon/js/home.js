@@ -38,26 +38,31 @@
   /* ----- סרטוני פייסבוק במסגרות טלפון ----- */
   function reels() {
     const list = C.reels || [];
-    const phones = () => document.querySelectorAll('[data-reel]').forEach((ph) => {
-      const href = list[+ph.dataset.reel]; if (!href || getComputedStyle(ph.parentElement).display === 'none') return;
-      ph.querySelector('.phone-screen').innerHTML = fbFrame(href, true);
-    });
-    // בבאנר (מחשב בלבד): נטען רק כשהדפדפן פנוי, כדי שלא יאט את הטעינה
-    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 2500));
-    window.addEventListener('load', () => idle(phones, { timeout: 4000 }), { once: true });
+    const vid = (r, cls, extra = '') => `<video class="${cls}" muted loop playsinline ${extra} poster="${r.poster}" aria-label="סרטון מהמספרה של גילי"><source src="${r.src}" type="video/mp4"></video>`;
+    // מנגן כשהסרטון במסך, עוצר כשהוא יוצא — חוסך סוללה ונתונים
+    const watch = (videos) => {
+      if (!('IntersectionObserver' in window)) { videos.forEach((v) => { v.preload = 'auto'; v.play().catch(() => {}); }); return; }
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        const v = e.target;
+        if (e.isIntersecting) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
+        else v.pause();
+      }), { rootMargin: '200px 0px', threshold: 0.15 });
+      videos.forEach((v) => io.observe(v));
+    };
+    const hero = document.querySelector('[data-reel]');
+    if (hero && list[0] && getComputedStyle(hero.parentElement).display !== 'none') {
+      hero.querySelector('.phone-screen').innerHTML = vid(list[0], 'reel-video', 'autoplay preload="auto"');
+      const v = hero.querySelector('video'); v.play().catch(() => {});
+      watch([v]);
+    }
     const row = document.getElementById('reel-row');
     if (!row) return;
-    // הסרטונים נטענים לבד (מושתקים, בניגון אוטומטי) כשאזור הסרטונים מתקרב למסך — לא בטעינת העמוד
-    row.innerHTML = list.map((href, i) => `
+    row.innerHTML = list.map((r, i) => `
       <div class="phone reel reveal" style="transition-delay:${i * 90}ms">
         <div class="phone-notch"></div>
-        <div class="phone-screen" data-href="${href}"></div>
+        <div class="phone-screen">${vid(r, 'reel-video', 'preload="none"')}</div>
       </div>`).join('');
-    const loadAll = () => row.querySelectorAll('.phone-screen[data-href]').forEach((el) => { el.innerHTML = fbFrame(el.dataset.href, true); el.removeAttribute('data-href'); });
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadAll(); } }, { rootMargin: '600px 0px' });
-      io.observe(row);
-    } else loadAll();
+    watch([...row.querySelectorAll('video')]);
   }
 
   /* ----- כרטיסי שירותים ----- */

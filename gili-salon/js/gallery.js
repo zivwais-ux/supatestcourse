@@ -17,7 +17,7 @@
     { id: 'h', area: 'h', kind: 'dog', title: 'יצא מאושר', service: 'רחצה וטיפוח', img: 'assets/img/black-dog-sit.jpg', pos: '50% 25%' },
     { id: 'i', area: 'i', kind: 'cat', title: 'סקוטיש פולד', service: 'טיפוח וגזירה לחתולים', img: 'assets/img/cat-fold.jpg', pos: '50% 38%' },
     { id: 'j', area: 'j', kind: 'dog', title: 'פודל משמש', service: 'לפני ואחרי · עיצוב פנים וגוף', img: 'assets/img/apricot-after.jpg', before: 'assets/img/apricot-before.jpg', pos: '50% 40%', flip: true },
-    { id: 'k', area: 'k', kind: 'dog', title: 'זנב מכשכש', service: 'אחרי הביקור אצל גילי', img: 'assets/img/black-dog-stand.jpg', pos: '50% 28%' }
+    { id: 'k', area: 'k', kind: 'dog', title: 'שיצו', service: 'טיפוח ועיצוב פרווה', img: 'assets/img/shih-tzu.jpg', pos: '50% 35%' }
   ];
 
   const esc = (s) => String(s).replace(/"/g, '&quot;');
