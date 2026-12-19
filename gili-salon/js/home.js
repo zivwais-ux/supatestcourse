@@ -4,7 +4,7 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const dur = (m) => ({ 60: 'כשעה', 90: 'כשעה וחצי', 120: 'כשעתיים', 150: 'כשעתיים וחצי' }[m] || `כ-${m} דק׳`);
   const fbSrc = (href, w = 267, h = 476) =>
-    `https://www.facebook.com/plugins/video.php?height=${h}&href=${encodeURIComponent(href)}&show_text=false&width=${w}&t=0&autoplay=true&mute=1`;
+    `https://www.facebook.com/plugins/video.php?height=${h}&href=${encodeURIComponent(href)}&show_text=false&width=${w}&t=0&autoplay=true&mute=1&loop=1`;
   const fbFrame = (href, eager) =>
     `<iframe src="${fbSrc(href)}" title="סרטון מהמספריים של גילי" ${eager ? '' : 'loading="lazy"'} scrolling="no" frameborder="0" allowfullscreen allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"></iframe>`;
 
@@ -47,16 +47,17 @@
     window.addEventListener('load', () => idle(phones, { timeout: 4000 }), { once: true });
     const row = document.getElementById('reel-row');
     if (!row) return;
-    // סרטוני פייסבוק כבדים: נטענים רק אחרי לחיצה
+    // הסרטונים נטענים לבד (מושתקים, בניגון אוטומטי) כשאזור הסרטונים מתקרב למסך — לא בטעינת העמוד
     row.innerHTML = list.map((href, i) => `
       <div class="phone reel reveal" style="transition-delay:${i * 90}ms">
         <div class="phone-notch"></div>
-        <div class="phone-screen"><button type="button" class="reel-play" data-href="${href}" aria-label="ניגון סרטון ${i + 1} מהמספרה"><span class="rp-btn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span><span class="rp-label">צפו בסרטון</span></button></div>
+        <div class="phone-screen" data-href="${href}"></div>
       </div>`).join('');
-    row.addEventListener('click', (e) => {
-      const b = e.target.closest('.reel-play'); if (!b) return;
-      b.parentElement.innerHTML = fbFrame(b.dataset.href, true);
-    });
+    const loadAll = () => row.querySelectorAll('.phone-screen[data-href]').forEach((el) => { el.innerHTML = fbFrame(el.dataset.href, true); el.removeAttribute('data-href'); });
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadAll(); } }, { rootMargin: '600px 0px' });
+      io.observe(row);
+    } else loadAll();
   }
 
   /* ----- כרטיסי שירותים ----- */
@@ -132,6 +133,7 @@
     const el = document.getElementById('next-free'); if (!el || !window.Gili.db) return;
     const U = Gili.util, svc = C.services[0], today = new Date(); today.setHours(0, 0, 0, 0);
     try {
+      await Gili.db.blocked();
       for (let i = 0; i < C.booking.daysAhead; i++) {
         const d = new Date(today); d.setDate(today.getDate() + i);
         if (!C.booking.openDays.includes(d.getDay())) continue;

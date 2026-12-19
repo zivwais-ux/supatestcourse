@@ -12,6 +12,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="manifest" href="admin.webmanifest">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ניהול גילי">
 </head>
 <body class="page-admin inner">
 <header class="site-header">
@@ -51,6 +55,7 @@
       <button class="tab active" data-tab="cal" role="tab">יומן</button>
       <button class="tab" data-tab="customers" role="tab">לקוחות</button>
       <button class="tab" data-tab="sms" role="tab">הודעות SMS</button>
+      <button class="tab" data-tab="settings" role="tab">ימי חופש</button>
     </div>
 
     <div class="panel" data-panel="cal">
@@ -59,6 +64,7 @@
         <div class="week-days" id="week-days"></div>
         <button class="icon-btn" id="wk-next" aria-label="שבוע הבא" data-icon="chev"></button>
       </div>
+      <div class="cal-tools"><button class="btn btn-outline btn-sm" id="go-today" type="button">היום</button><button class="btn btn-outline btn-sm" id="print-day" type="button"><span data-icon="calendar">הדפסת היום</span></button></div>
       <div class="day-layout">
         <div class="timeline" id="timeline"></div>
         <aside class="detail" id="detail" aria-live="polite"></aside>
@@ -68,6 +74,7 @@
     <div class="panel" data-panel="customers" hidden>
       <div class="toolbar">
         <label class="search"><span data-icon="search"></span><input id="q-cust" type="search" placeholder="חיפוש לפי שם, טלפון או שם החיה" aria-label="חיפוש לקוח"></label>
+        <div class="toolbar-actions"><button class="btn btn-outline btn-sm" id="export-cust" type="button">ייצוא לקוחות לאקסל</button><button class="btn btn-outline btn-sm" id="export-appts" type="button">ייצוא תורים לאקסל</button></div>
       </div>
       <div class="cust-list" id="cust-list"></div>
     </div>
@@ -75,6 +82,26 @@
     <div class="panel" data-panel="sms" hidden>
       <p class="muted" id="sms-note"></p>
       <div class="sms-log" id="sms-log"></div>
+    </div>
+
+    <div class="panel" data-panel="settings" hidden>
+      <div class="set-grid">
+        <form class="set-card" id="block-form">
+          <h2>סגירת יום</h2>
+          <p class="muted">ימים שסוגרים כאן לא יוצעו ללקוחות בקביעת תור (חופשה, חג, מחלה).</p>
+          <div class="fields">
+            <label class="field"><span>מתאריך</span><input id="b-from" type="date" required></label>
+            <label class="field"><span>עד תאריך (לא חובה)</span><input id="b-to" type="date"></label>
+            <label class="field wide"><span>סיבה (לא חובה)</span><input id="b-note" placeholder="למשל: חופשה, חג"></label>
+          </div>
+          <p class="err" id="b-err"></p>
+          <button class="btn btn-dark" type="submit">סגירת הימים</button>
+        </form>
+        <div class="set-card">
+          <h2>ימים סגורים</h2>
+          <ul class="blocked-list" id="blocked-list"></ul>
+        </div>
+      </div>
     </div>
 
     <p class="muted small admin-foot" id="admin-foot"></p>

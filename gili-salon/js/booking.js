@@ -43,11 +43,11 @@
     let html = '', k = 0;
     for (let i = 0; i < C.booking.daysAhead; i++) {
       const d = new Date(today); d.setDate(today.getDate() + i);
-      const open = C.booking.openDays.includes(d.getDay());
-      if (!open && i > 6) continue;
-      const key = U.dateKey(d);
-      html += `<button type="button" class="day ${open ? '' : 'closed'} ${state.date === key ? 'active' : ''}" style="--i:${k++}" data-k="${key}" ${open ? '' : 'disabled'} role="option" aria-selected="${state.date === key}">
-        <small>${i === 0 ? 'היום' : i === 1 ? 'מחר' : U.DAYS[d.getDay()]}</small><b>${d.getDate()}</b><small>${open ? d.toLocaleDateString('he-IL', { month: 'short' }) : '<em>סגור</em>'}</small></button>`;
+      const key = U.dateKey(d), blk = U.blockedOf(key);
+      const open = C.booking.openDays.includes(d.getDay()) && !blk;
+      if (!C.booking.openDays.includes(d.getDay()) && i > 6) continue;
+      html += `<button type="button" class="day ${open ? '' : 'closed'} ${state.date === key ? 'active' : ''}" style="--i:${k++}" data-k="${key}" ${open ? '' : 'disabled'} role="option" aria-selected="${state.date === key}" ${blk ? `title="${esc(blk.note || 'סגור')}"` : ''}>
+        <small>${i === 0 ? 'היום' : i === 1 ? 'מחר' : U.DAYS[d.getDay()]}</small><b>${d.getDate()}</b><small>${open ? d.toLocaleDateString('he-IL', { month: 'short' }) : `<em>${blk ? 'חופשה' : 'סגור'}</em>`}</small></button>`;
     }
     $('#days').innerHTML = html;
   }
@@ -225,12 +225,21 @@
       box.querySelector('.sms-bubble').outerHTML = `<div class="sms-bubble">${esc(U.smsText('confirmation', a)).replace(/052-6717724/g, '052\u20116717724')}</div><small>ויום לפני התור תגיע תזכורת.</small>`;
     }, 1500);
     $('#ics-btn').onclick = () => downloadIcs(a, s);
+    $('#gcal-btn').href = gcalUrl(a, s);
     const conf = $('.confetti');
     conf.innerHTML = Array.from({ length: 22 }, (_, i) => {
       const ang = (i / 22) * Math.PI * 2, r = 120 + Math.random() * 120;
       return `<i style="--x:${Math.round(Math.cos(ang) * r)}px;--y:${Math.round(Math.sin(ang) * r - 40)}px;--r:${Math.round(Math.random() * 360)}deg;--s:${(0.6 + Math.random() * 0.7).toFixed(2)};animation-delay:${(Math.random() * 0.15).toFixed(2)}s">${Gili.pawSVG()}</i>`;
     }).join('');
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function gcalUrl(a, s) {
+    const d = U.parseKey(a.date), [h, m] = a.time.split(':').map(Number), p = U.pad;
+    const st = new Date(d); st.setHours(h, m); const en = new Date(st.getTime() + s.duration * 60000);
+    const f = (x) => `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`;
+    const q = new URLSearchParams({ action: 'TEMPLATE', text: `${s.name} — ${a.pet.name} (המספריים של גילי)`, dates: `${f(st)}/${f(en)}`, ctz: 'Asia/Jerusalem', location: C.business.address, details: 'לשינוי או ביטול: 052-6717724' });
+    return 'https://calendar.google.com/calendar/render?' + q.toString();
   }
 
   function downloadIcs(a, s) {
@@ -244,7 +253,8 @@
     const l = document.createElement('a'); l.href = url; l.download = 'gili-appointment.ics'; l.click(); URL.revokeObjectURL(url);
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
+    await db.blocked().catch(() => {});
     const q = new URLSearchParams(location.search).get('service');
     const pre = q && U.svc(q);
     if (pre) { state.pet = pre.pet; state.service = pre.id; $$('.seg-btn').forEach((x) => { const on = x.dataset.pet === pre.pet; x.classList.toggle('active', on); x.setAttribute('aria-checked', on); }); }

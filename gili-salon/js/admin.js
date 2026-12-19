@@ -72,7 +72,7 @@
     let html = '';
     for (let i = 0; i < 7; i++) {
       const d = new Date(weekStart); d.setDate(d.getDate() + i);
-      const k = U.dateKey(d), open = C.booking.openDays.includes(d.getDay());
+      const k = U.dateKey(d), open = C.booking.openDays.includes(d.getDay()) && !U.blockedOf(k);
       const n = appts.filter((a) => a.date === k && live(a)).length;
       html += `<button class="wd ${k === selDate ? 'active' : ''} ${k === t ? 'today' : ''} ${open ? '' : 'closed'}" data-k="${k}" aria-pressed="${k === selDate}">
         <small>${U.DAYS[d.getDay()]}</small><b>${d.getDate()}</b><span class="dots">${'<i></i>'.repeat(Math.min(n, 4))}</span></button>`;
@@ -86,10 +86,10 @@
   /* ---------- ציר זמן יומי ---------- */
   const pct = (min) => ((min - DAY0) / SPAN) * 100;
   function renderDay() {
-    const d = U.parseKey(selDate), open = C.booking.openDays.includes(d.getDay());
+    const d = U.parseKey(selDate), blk = U.blockedOf(selDate), open = C.booking.openDays.includes(d.getDay()) && !blk;
     const list = appts.filter((a) => a.date === selDate && live(a));
     const head = `<div class="tl-head"><b>${fmtLong(selDate)}</b><span>${list.length ? `${list.length} תורים` : 'אין תורים'}</span></div>`;
-    if (!open) { $('#timeline').innerHTML = head + '<p class="tl-closed">המספרה סגורה ביום הזה.</p>'; renderDetail(); return; }
+    if (!open) { $('#timeline').innerHTML = head + `<p class="tl-closed">${blk ? 'היום הזה סגור' + (blk.note ? ': ' + esc(blk.note) : '') + '.' : 'המספרה סגורה ביום הזה.'}</p>${list.length ? '<p class="tl-closed">יש תורים שנקבעו לפני הסגירה — כדאי לתאם איתם מועד אחר.</p>' : ''}`; renderDetail(); return; }
     let hours = '';
     for (let h = 7; h < 18; h++) hours += `<div class="tl-hour"><span>${U.pad(h)}:00</span></div>`;
     const busy = list.map((a) => ({ start: a.time, end: a.end }));
@@ -226,7 +226,7 @@
       if (!time) $('#n-time-err').textContent = 'בחרי שעה';
       if (!ok || !time) return;
       try {
-        const a = await db.create({ service: $('#n-service').value, date: $('#n-date').value, time, owner: { name: $('#n-owner').value.trim(), phone: $('#n-phone').value }, pet: { name: $('#n-pet').value.trim(), type: pet, breed: '' }, notes: $('#n-notes').value.trim() });
+        const a = await db.create({ force: true, service: $('#n-service').value, date: $('#n-date').value, time, owner: { name: $('#n-owner').value.trim(), phone: $('#n-phone').value }, pet: { name: $('#n-pet').value.trim(), type: pet, breed: '' }, notes: $('#n-notes').value.trim() });
         closeDrawer(); selDate = a.date; selId = a.id; weekStart = startOfWeek(U.parseKey(a.date)); await load(); renderWeek(); renderDay();
         toast(`התור של ${a.pet.name} נקבע · נשלח SMS אישור`, async () => { await db.update(a.id, { status: 'cancelled' }); selId = null; await load(); renderDay(); });
       } catch (x) { const n = $('#n-err'); n.textContent = x.message; n.hidden = false; }
@@ -282,7 +282,66 @@
   }
 
   /* ---------- טעינה ---------- */
-  async function load() { appts = await db.list(); top(); renderWeek(); }
+  async function load() { appts = await db.list(); await db.blocked().catch(() => {}); top(); renderWeek(); }
+
+  /* ---------- היום / הדפסה ---------- */
+  $('#go-today').addEventListener('click', () => { const f = firstOpen(); selDate = U.dateKey(f); weekStart = startOfWeek(f); selId = null; renderWeek(); renderDay(); });
+  $('#print-day').addEventListener('click', () => {
+    const list = appts.filter((a) => a.date === selDate && live(a)).sort((a, b) => a.time.localeCompare(b.time));
+    const w = window.open('', '_blank'); if (!w) return toast('הדפדפן חסם חלון חדש');
+    w.document.write(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><title>תורים — ${fmtLong(selDate)}</title>
+      <style>body{font:15px/1.5 Arial,sans-serif;margin:28px;color:#0A1A2F}h1{font-size:22px;margin:0 0 4px}p{margin:0 0 18px;color:#555}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid #ccc;padding:9px 6px;text-align:right;vertical-align:top}th{font-size:12px;color:#555}small{color:#555}</style></head><body>
+      <h1>המספריים של גילי · ${fmtLong(selDate)}</h1><p>${list.length} תורים</p>
+      <table><thead><tr><th>שעה</th><th>חיה</th><th>טיפול</th><th>לקוח</th><th>טלפון</th><th>הערות</th></tr></thead><tbody>
+      ${list.map((a) => `<tr><td dir="ltr">${a.time}–${a.end}</td><td><b>${esc(a.pet.name)}</b><br><small>${esc(a.pet.breed || '')}</small></td><td>${esc(U.svc(a.service)?.name || '')}</td><td>${esc(a.owner.name)}</td><td dir="ltr">${tel(a.owner.phone)}</td><td>${esc(a.notes || '')}</td></tr>`).join('') || '<tr><td colspan="6">אין תורים</td></tr>'}
+      </tbody></table><script>print()<\/script></body></html>`);
+    w.document.close();
+  });
+
+  /* ---------- ייצוא לאקסל (CSV עם BOM כדי שעברית תיפתח נכון) ---------- */
+  function downloadCsv(name, rows) {
+    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const csv = '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+    const l = document.createElement('a'); l.href = url; l.download = name; l.click(); URL.revokeObjectURL(url);
+  }
+  $('#export-cust').addEventListener('click', async () => {
+    const list = await db.customers();
+    downloadCsv('gili-customers.csv', [['שם', 'טלפון', 'חיות', 'מספר תורים', 'ביקור אחרון', 'הערות'],
+      ...list.map((c) => [c.name, tel(c.phone), c.pets.map((p) => p.name + (p.breed ? ` (${p.breed})` : '')).join(', '), c.visits.length, [...c.visits].map((v) => v.date).sort().pop() || '', c.notes || ''])]);
+    toast('קובץ הלקוחות ירד למחשב');
+  });
+  $('#export-appts').addEventListener('click', () => {
+    downloadCsv('gili-appointments.csv', [['תאריך', 'שעה', 'סיום', 'לקוח', 'טלפון', 'חיה', 'גזע', 'טיפול', 'סטטוס', 'הערות'],
+      ...[...appts].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).map((a) => [a.date, a.time, a.end, a.owner.name, tel(a.owner.phone), a.pet.name, a.pet.breed || '', U.svc(a.service)?.name || a.service, (STATUS[a.status] || [a.status])[0], a.notes || ''])]);
+    toast('קובץ התורים ירד למחשב');
+  });
+
+  /* ---------- ימי חופש ---------- */
+  async function renderBlocked() {
+    const list = await db.blocked();
+    const today = U.dateKey(new Date());
+    const upcoming = list.filter((b) => b.date >= today);
+    $('#blocked-list').innerHTML = upcoming.length ? upcoming.map((b) => {
+      const n = appts.filter((a) => a.date === b.date && live(a)).length;
+      return `<li><div><b>${fmtLong(b.date)}</b>${b.note ? `<small>${esc(b.note)}</small>` : ''}${n ? `<small class="warn-txt">${n} תורים קיימים ביום הזה</small>` : ''}</div><button type="button" class="btn btn-outline btn-sm" data-unblock="${b.date}">פתיחה מחדש</button></li>`;
+    }).join('') : '<li class="muted">אין ימים סגורים קרובים.</li>';
+  }
+  $('#b-from').min = U.dateKey(new Date());
+  $('#block-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const from = $('#b-from').value, to = $('#b-to').value || from, note = $('#b-note').value.trim();
+    if (!from || to < from) { $('#b-err').textContent = 'בדקי את התאריכים'; return; }
+    $('#b-err').textContent = '';
+    const days = []; for (let d = U.parseKey(from); U.dateKey(d) <= to && days.length < 60; d.setDate(d.getDate() + 1)) days.push(U.dateKey(d));
+    for (const k of days) await db.addBlocked(k, note);
+    e.target.reset(); await renderBlocked(); renderWeek(); renderDay();
+    toast(days.length > 1 ? `${days.length} ימים נסגרו` : 'היום נסגר', async () => { for (const k of days) await db.removeBlocked(k); await renderBlocked(); renderWeek(); renderDay(); });
+  });
+  $('#blocked-list').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-unblock]'); if (!b) return;
+    await db.removeBlocked(b.dataset.unblock); await renderBlocked(); renderWeek(); renderDay(); toast('היום נפתח מחדש לקביעת תורים');
+  });
   async function start() {
     $('#login').hidden = true; $('#dash').hidden = false; $('#logout').hidden = false;
     try { await load(); renderDay(); } catch (e) { toast(e.message); showLogin(); }
@@ -290,7 +349,7 @@
   $$('.tab').forEach((t) => t.addEventListener('click', () => {
     $$('.tab').forEach((x) => { x.classList.toggle('active', x === t); x.setAttribute('aria-selected', x === t); });
     $$('.panel').forEach((p) => (p.hidden = p.dataset.panel !== t.dataset.tab));
-    if (t.dataset.tab === 'customers') renderCustomers(); if (t.dataset.tab === 'sms') renderSms(); if (t.dataset.tab === 'cal') renderDay();
+    if (t.dataset.tab === 'customers') renderCustomers(); if (t.dataset.tab === 'sms') renderSms(); if (t.dataset.tab === 'cal') renderDay(); if (t.dataset.tab === 'settings') renderBlocked();
   }));
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -800,7 +800,7 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
 /* אנימציות אינסופיות נעצרות כשהאזור מחוץ למסך */
 .off *, .off *::before, .off *::after, .off.ring::before { animation-play-state: paused !important; }
 /* אזורים מתחת לקפל נבנים רק כשמתקרבים אליהם */
-.reels, .about, .process, .reviews, .faq, .visit, .final-cta, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+.about, .process, .reviews, .faq, .visit, .final-cta, .site-footer { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 .tile, .rv, .card, .menu-item { contain: layout paint; }
 .tile > img { backface-visibility: hidden; }
 /* סרטון בלחיצה */
@@ -820,3 +820,39 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
 /* שומרים מקום לשורת "התור הפנוי הקרוב" כדי שהבאנר לא יקפוץ כשהיא נטענת */
 .next-free[hidden] { display: inline-flex !important; visibility: hidden; }
 .final-logo { height: auto; }
+
+/* ניהול — כלים, ימי חופש */
+.cal-tools { display: flex; gap: 8px; justify-content: flex-end; margin: -6px 0 14px; }
+.toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.set-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.set-card { background: #fff; border-radius: 22px; padding: 24px; }
+.set-card h2 { font-size: 1.35rem; margin-bottom: 6px; }
+.set-card .fields { margin: 16px 0 6px; }
+.blocked-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.blocked-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.blocked-list b { display: block; font-weight: 600; } .blocked-list small { display: block; color: var(--muted); }
+.warn-txt { color: var(--err) !important; }
+.wd.closed b { text-decoration: line-through; }
+@media (max-width: 760px) { .set-grid { grid-template-columns: minmax(0, 1fr); } .cal-tools { justify-content: stretch; } .cal-tools .btn { flex: 1; } }
+.check a { color: var(--blue); }
+
+/* עמודי מסמך (פרטיות, נגישות) ו-404 */
+.page-doc { background: var(--sky); }
+.doc { padding: 110px 0 40px; }
+.doc-body { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 28px; padding: clamp(26px, 5vw, 56px); }
+.doc-body h1 { font-size: clamp(2rem, 4vw, 2.8rem); margin-bottom: 4px; }
+.doc-meta { color: var(--muted); font-size: .9rem; margin-bottom: 26px; }
+.doc-body h2 { font-size: 1.3rem; margin: 30px 0 10px; }
+.doc-body p, .doc-body li { color: var(--text); line-height: 1.75; }
+.doc-body ul { padding-inline-start: 20px; margin: 0 0 1em; }
+.doc-body a { color: var(--blue); }
+.doc-foot { display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: center; padding: 10px 0 50px; color: var(--muted); font-size: .9rem; }
+.doc-foot a { color: var(--ink); }
+.doc-foot span { flex-basis: 100%; text-align: center; }
+.nf { max-width: 560px; margin: 0 auto; text-align: center; padding: 40px 0; }
+.nf-art { width: 240px; margin: 0 auto 10px; color: var(--ink); }
+.nf h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.nf p { color: var(--muted); font-size: 1.1rem; }
+.nf-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }
+.foot-legal { display: flex; gap: 18px; flex-wrap: wrap; grid-column: 1 / -1; font-size: .88rem; }
+.foot-legal a { color: #8FA3BD; } .foot-legal a:hover { color: #fff; }

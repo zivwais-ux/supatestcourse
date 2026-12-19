@@ -35,10 +35,15 @@
       .replace('{time}', a.time);
   }
 
+  /* ימים חסומים (חופשה/חג) — נטענים פעם אחת ומשמשים את כל החישובים */
+  let BLOCKED = [];
+  const setBlocked = (list) => { BLOCKED = list || []; };
+  const blockedOf = (key) => BLOCKED.find((b) => b.date === key) || null;
+
   /** כל השעות האפשריות לשירות ביום נתון, עם סימון תפוס/עבר */
   function slotsFor(date, serviceId, booked) {
     const s = svc(serviceId);
-    if (!s || !C.booking.openDays.includes(date.getDay())) return [];
+    if (!s || !C.booking.openDays.includes(date.getDay()) || blockedOf(dateKey(date))) return [];
     const open = toMin(C.booking.open), close = toMin(C.booking.close);
     const now = new Date();
     const earliest = now.getTime() + C.booking.minNoticeHours * 3600 * 1000;
@@ -92,6 +97,7 @@
       const start = toMin(input.time), end = start + s.duration;
       const booked = all.filter((a) => a.date === input.date && a.status !== 'cancelled').map((a) => ({ start: a.time, end: a.end }));
       if (!isFree(start, end, booked)) throw new Error('השעה שבחרת נתפסה זה עתה — אפשר לבחור שעה אחרת.');
+      if (!input.force && LS.get('blocked', []).some((b) => b.date === input.date)) throw new Error('המספרה סגורה ביום הזה. אפשר לבחור יום אחר.');
       const appt = { id: 'a-' + Date.now().toString(36), date: input.date, time: input.time, end: fromMin(end), service: input.service,
         status: 'confirmed', owner: { name: input.owner.name, phone: normalizePhone(input.owner.phone) }, pet: input.pet, notes: input.notes || '', createdAt: new Date().toISOString() };
       all.push(appt); LS.set('appointments', all);
@@ -121,7 +127,10 @@
     },
     async saveCustomerNote(phone, text) { const n = LS.get('customerNotes', {}); n[phone] = text; LS.set('customerNotes', n); },
     async smsLog() { return LS.get('sms', []); },
-    async resetDemo() { ['appointments', 'sms', 'customerNotes', 'seeded', 'seeded2'].forEach((k) => localStorage.removeItem('gili.' + k)); }
+    async blocked() { const l = LS.get('blocked', []); setBlocked(l); return l; },
+    async addBlocked(date, note) { const l = LS.get('blocked', []).filter((b) => b.date !== date); l.push({ date, note: note || '' }); l.sort((a, b) => a.date.localeCompare(b.date)); LS.set('blocked', l); setBlocked(l); },
+    async removeBlocked(date) { const l = LS.get('blocked', []).filter((b) => b.date !== date); LS.set('blocked', l); setBlocked(l); },
+    async resetDemo() { ['appointments', 'sms', 'customerNotes', 'seeded', 'seeded2', 'blocked'].forEach((k) => localStorage.removeItem('gili.' + k)); }
   };
 
   /* -------------------- Supabase (REST + RPC) -------------------- */
@@ -182,11 +191,17 @@
       return rows.map((r) => ({ id: r.id, kind: r.kind, to: r.to_phone, body: r.body, at: r.created_at, status: r.status }));
     },
     hasSession: () => !!session(),
+    async blocked() {
+      const rows = await rest('/rest/v1/blocked_days?select=day,note&day=gte.' + dateKey(new Date()) + '&order=day.asc');
+      const l = rows.map((r) => ({ date: r.day, note: r.note || '' })); setBlocked(l); return l;
+    },
+    async addBlocked(date, note) { const s = session(); await rest('/rest/v1/blocked_days', { method: 'POST', body: { day: date, note: note || null }, token: s.token, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' } }); await this.blocked(); },
+    async removeBlocked(date) { const s = session(); await rest('/rest/v1/blocked_days?day=eq.' + date, { method: 'DELETE', token: s.token, headers: { Prefer: 'return=minimal' } }); await this.blocked(); },
     async resetDemo() {}
   };
 
   window.Gili = Object.assign(window.Gili || {}, {
     db: sbOn ? remote : local,
-    util: { pad, toMin, fromMin, dateKey, parseKey, DAYS, svc, normalizePhone, validPhone, slotsFor, smsText, isFree }
+    util: { pad, toMin, fromMin, dateKey, parseKey, DAYS, svc, normalizePhone, validPhone, slotsFor, smsText, isFree, blockedOf }
   });
 })();

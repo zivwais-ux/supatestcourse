@@ -52,6 +52,13 @@ create table public.appointments (
 );
 create index on public.appointments (appt_date, start_time);
 
+-- ימים סגורים (חופשה/חג) — מנוהלים ממסך הניהול
+create table public.blocked_days (
+  day date primary key,
+  note text,
+  created_at timestamptz not null default now()
+);
+
 create table public.sms_log (
   id uuid primary key default gen_random_uuid(),
   appointment_id uuid references public.appointments(id) on delete set null,
@@ -88,6 +95,7 @@ alter table public.services     enable row level security;
 alter table public.appointments enable row level security;
 alter table public.sms_log      enable row level security;
 alter table public.staff        enable row level security;
+alter table public.blocked_days enable row level security;
 
 create policy staff_all_customers    on public.customers    for all to authenticated using (public.is_staff()) with check (public.is_staff());
 create policy staff_all_pets         on public.pets         for all to authenticated using (public.is_staff()) with check (public.is_staff());
@@ -95,6 +103,8 @@ create policy staff_all_appointments on public.appointments for all to authentic
 create policy staff_read_sms         on public.sms_log      for select to authenticated using (public.is_staff());
 create policy staff_all_services     on public.services     for all to authenticated using (public.is_staff()) with check (public.is_staff());
 create policy public_read_services   on public.services     for select to anon, authenticated using (active);
+create policy public_read_blocked    on public.blocked_days for select to anon, authenticated using (true);
+create policy staff_all_blocked      on public.blocked_days for all to authenticated using (public.is_staff()) with check (public.is_staff());
 
 -- ---------- RPC ציבורי: שעות תפוסות (בלי פרטי לקוחות) ----------
 create or replace function public.get_booked_ranges(p_date date)
@@ -119,6 +129,7 @@ begin
 
   v_dow := extract(dow from p_date);                       -- 0 = ראשון
   if v_dow in (5, 6) then raise exception 'העסק סגור ביום זה'; end if;
+  if exists (select 1 from blocked_days where day = p_date) and not public.is_staff() then raise exception 'המספרה סגורה ביום זה'; end if;
   if (p_date + p_time) < (now() at time zone 'Asia/Jerusalem') + interval '2 hours' then raise exception 'לא ניתן לקבוע תור בעבר'; end if;
   if p_date > current_date + 60 then raise exception 'התאריך רחוק מדי'; end if;
   v_end := p_time + make_interval(mins => v_dur);

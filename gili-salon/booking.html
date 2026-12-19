@@ -104,7 +104,7 @@
           <label class="field"><span>שם הכלב / החתול</span><input id="f-pet" name="pet" required placeholder="למשל: בובי"><small class="err"></small></label>
           <label class="field"><span>גזע (לא חובה)</span><input id="f-breed" name="breed" placeholder="פודל, קוקר, פרסי…"></label>
           <label class="field wide"><span>משהו שחשוב שגילי תדע? (לא חובה)</span><textarea id="f-notes" name="notes" rows="3" placeholder="רגישויות, חששנות, סגנון תספורת מועדף…"></textarea></label>
-          <label class="check wide"><input id="f-consent" type="checkbox" name="consent" required><span>אני מאשר/ת קבלת הודעות SMS על התור (אישור ותזכורת)</span></label>
+          <label class="check wide"><input id="f-consent" type="checkbox" name="consent" required><span>אני מאשר/ת קבלת הודעות SMS על התור (אישור ותזכורת) ומסכים/ה ל<a href="privacy.html" target="_blank" rel="noopener">מדיניות הפרטיות</a></span></label>
           <small class="err wide" data-err-consent></small>
         </div>
         <div class="form-error" id="form-error" role="alert" hidden></div>
@@ -122,7 +122,8 @@
       <div class="ticket" id="ticket"></div>
       <div class="sms-preview" id="sms-preview"></div>
       <div class="success-actions">
-        <button class="btn btn-dark" id="ics-btn" type="button">הוספה ליומן</button>
+        <a class="btn btn-dark" id="gcal-btn" href="#" target="_blank" rel="noopener">הוספה ליומן גוגל</a>
+        <button class="btn btn-outline" id="ics-btn" type="button">ליומן אחר (iPhone/Outlook)</button>
         <a class="btn btn-outline" data-waze href="#">ניווט למספרה</a>
         <a class="btn btn-outline" href="index.html">לדף הבית</a>
       </div>
