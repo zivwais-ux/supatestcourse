@@ -62,18 +62,19 @@ window.GILI_CONFIG = {
   heroVideo: '',
 
   /* סרטונים מעמוד הפייסבוק של גילי (מוטמעים באתר) */
-  /* גרסה חדה יותר של הסרטון הראשון, לטלפון שבבאנר */
-  heroReel: 'assets/video/hero.mp4',
-
-  /* הסרטונים מעמוד הפייסבוק של גילי, שמורים באתר עצמו (מושתקים, בלופ).
-     הראשון מוצג בטלפון שבבאנר. */
-  reels: [
-    { src: 'assets/video/reel-v1.mp4', poster: 'assets/video/reel-v1.webp', fb: 'https://www.facebook.com/100084358398853/videos/938402075109979/' },
-    { src: 'assets/video/reel-v2.mp4', poster: 'assets/video/reel-v2.webp', fb: 'https://www.facebook.com/reel/923092390356699/' },
-    { src: 'assets/video/reel-v3.mp4', poster: 'assets/video/reel-v3.webp', fb: 'https://www.facebook.com/100084358398853/videos/747599264441179/' },
-    { src: 'assets/video/reel-v4.mp4', poster: 'assets/video/reel-v4.webp', fb: 'https://www.facebook.com/100084358398853/videos/1099103444713147/' },
-    { src: 'assets/video/reel-v5.mp4', poster: 'assets/video/reel-v5.webp', fb: 'https://www.facebook.com/100084358398853/videos/594162142819877/' }
+  /* מצגת "גילי בפעולה" — פריימים מהסרטונים של גילי עם כיתוב */
+  stories: [
+    { img: 'assets/img/reel/s1.webp', title: 'מתחילים ברחצה', text: 'שמפו עדין ושטיפה יסודית' },
+    { img: 'assets/img/reel/s2.webp', title: 'פוגשים את הלקוח', text: 'כמה רגעים של היכרות לפני שמתחילים' },
+    { img: 'assets/img/reel/s3.webp', title: 'עבודה על הפרווה', text: 'מברשת, מספריים והרבה סבלנות' },
+    { img: 'assets/img/reel/s4.webp', title: 'פומרניאן מוכן', text: 'עגול, רך ומסודר', pos: '50% 50%' },
+    { img: 'assets/img/reel/s5.webp', title: 'שיצו עם בנדנה', text: 'מוכן לחזור הביתה' },
+    { img: 'assets/img/reel/s6.webp', title: 'על שולחן הטיפוח', text: 'כל כלב בקצב שלו', pos: '50% 50%' },
+    { img: 'assets/img/reel/s7.webp', title: 'יוצאים מהמספרה', text: 'נקי, רענן ומאושר', pos: '45% 40%' },
+    { img: 'assets/img/reel/s8.webp', title: 'פודל טוי בדרך הביתה', text: 'עם פפיון תכלת וזנב מכשכש', pos: '50% 45%' }
   ],
+  /* אילו פריימים מוצגים בטלפון שבבאנר (לפי מיקום ברשימה) */
+  heroStories: [4, 7, 3, 6],
 
   /* תבניות הודעות SMS (אותן תבניות משמשות את פונקציית ה-Edge ב-Supabase) */
   sms: {

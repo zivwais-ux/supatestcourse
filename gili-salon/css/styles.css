@@ -886,3 +886,47 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
   .reel-row .phone-notch { top: 14px; width: 70px; height: 18px; margin-left: -35px; }
 }
 .reel-video { cursor: pointer; }
+
+/* ============================================================
+   מצגת סטורי (במקום וידאו)
+   ============================================================ */
+.story { position: relative; overflow: hidden; background: var(--ink); }
+.st-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.08); transition: opacity .9s ease, transform 0s linear .9s; }
+.st-img.on { opacity: 1; transform: scale(1); transition: opacity .9s ease, transform calc(var(--dur) + 1s) linear; z-index: 1; }
+.story::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(to bottom, rgba(5, 12, 22, .45), transparent 18%, transparent 62%, rgba(5, 12, 22, .75)); }
+.st-bars { position: absolute; z-index: 4; top: 44px; inset-inline: 16px; display: flex; gap: 4px; direction: rtl; }
+.st-bars i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+.st-bars b { display: block; height: 100%; width: 100%; background: #fff; transform: scaleX(0); transform-origin: right; }
+.st-bars i.done b { transform: scaleX(1); }
+.st-bars i.run b { animation: stbar var(--dur) linear forwards; }
+.story.paused .st-bars i.run b { animation-play-state: paused; }
+@keyframes stbar { to { transform: scaleX(1); } }
+.st-cap { position: absolute; z-index: 4; inset: auto 18px 22px 18px; color: #fff; text-align: start; }
+.st-cap b { display: block; font-size: 1.15rem; font-weight: 600; line-height: 1.25; }
+.st-cap small { display: block; font-size: .85rem; opacity: .85; margin-top: 2px; }
+.st-cap.in, .st-big.in { animation: capIn .7s var(--ease) both; }
+@keyframes capIn { from { opacity: 0; transform: translateY(10px); } }
+.st-tap { position: absolute; z-index: 3; top: 0; bottom: 0; width: 40%; border: 0; background: transparent; cursor: pointer; padding: 0; }
+.st-prev { right: 0; } .st-next { left: 0; }
+
+/* אזור "גילי בפעולה" */
+.story-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(40px, 7vw, 110px); align-items: center; }
+.story-side h2 { color: #fff; }
+.story-lead { color: #9DB2CC; font-size: 1.1rem; margin-bottom: 34px; }
+.st-big { min-height: 150px; padding: 26px 0; border-top: 1px solid rgba(255, 255, 255, .14); border-bottom: 1px solid rgba(255, 255, 255, .14); margin-bottom: 30px; }
+.st-big .st-count { display: block; font-size: .85rem; color: #9DB2CC; margin-bottom: 10px; }
+.st-big b { display: block; font-size: clamp(1.8rem, 3.4vw, 2.6rem); font-weight: 700; color: #fff; line-height: 1.1; letter-spacing: -.02em; }
+.st-big small { display: block; font-size: 1.1rem; color: #C9D6E7; margin-top: 8px; }
+.story-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.story-phone { width: 336px; padding: 11px; border-radius: 54px; }
+.story-phone .phone-screen { width: 314px; height: 558px; border-radius: 44px; }
+.story-phone .phone-notch, .hero-phone .phone-notch { z-index: 6; }
+.phone-screen.story::before { display: none; }
+@media (max-width: 1080px) {
+  .story-grid { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 30px; }
+  .story-side { order: 2; } .story-side h2 { display: none; }
+  .story-lead { display: none; } .story-actions { justify-content: center; }
+  .st-big { min-height: 120px; padding: 18px 0; }
+  .reels .wrap.story-grid::before { content: 'גילי בפעולה'; font: 700 clamp(2rem, 6vw, 2.6rem)/1.1 var(--font); color: #fff; letter-spacing: -.02em; }
+}
+@media (max-width: 420px) { .story-phone { width: 290px; } .story-phone .phone-screen { width: 270px; height: 480px; } }

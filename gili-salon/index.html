@@ -439,16 +439,17 @@
 
 <!-- ================= REELS ================= -->
 <section class="section reels" id="reels">
-  <div class="wrap">
-    <header class="section-head reveal">
+  <div class="wrap story-grid">
+    <div class="story-side reveal">
       <h2>גילי בפעולה</h2>
-      <p>רחצה, מספריים ותוצאות, ישר מהמספרה.</p>
-    </header>
-  </div>
-  <div class="reel-row" id="reel-row"></div>
-  <div class="wrap center reveal">
-    <a class="btn btn-glass" data-fb href="#">עוד סרטונים בפייסבוק</a>
-    <a class="btn btn-glass" data-ig href="#">באינסטגרם</a>
+      <p class="story-lead">רגעים מהשולחן של גילי, מהרחצה ועד הדרך הביתה.</p>
+      <div class="st-big" id="story-cap" aria-live="polite"><span class="st-count"></span><b></b><small></small></div>
+      <div class="story-actions">
+        <a class="btn btn-glass" data-fb href="#">לסרטונים בפייסבוק</a>
+        <a class="btn btn-glass" data-ig href="#">באינסטגרם</a>
+      </div>
+    </div>
+    <div class="phone story-phone reveal"><div class="phone-notch"></div><div class="phone-screen" id="story-main"></div></div>
   </div>
 </section>
 
@@ -640,6 +641,7 @@
 <script src="js/db.js"></script>
 <script src="js/common.js"></script>
 <script src="js/dogart.js"></script>
+<script src="js/story.js"></script>
 <script src="js/gallery.js"></script>
 <script src="js/home.js"></script>
 </body>
