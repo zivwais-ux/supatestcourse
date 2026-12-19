@@ -1027,3 +1027,23 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
 .ig-tile:hover .ig-ov, .ig-tile:focus-visible .ig-ov { opacity: 1; }
 @media (max-width: 900px) { .ig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ig-tile { border-radius: 10px; } }
 @media (max-width: 560px) { .ig-head { flex-direction: column; align-items: stretch; } .ig-head .btn { justify-content: center; } .ig-avatar { width: 64px; height: 64px; } }
+
+/* ================= סרטון לפני/אחרי בבאנר ================= */
+.hero-ba { position: relative; justify-self: center; margin: 0; width: min(420px, 100%); aspect-ratio: 4 / 5; border-radius: 30px; overflow: hidden; background: #0d1f38; box-shadow: 0 50px 90px -40px rgba(0, 0, 0, .85), 0 0 0 1px rgba(255, 255, 255, .18) inset; isolation: isolate; transform: rotate(-1.5deg); transition: transform .6s var(--ease); cursor: pointer; }
+.hero-ba:hover { transform: rotate(0deg) scale(1.01); }
+.hero-ba video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-ba::after { content: ''; position: absolute; inset: auto 0 0; height: 38%; background: linear-gradient(to top, rgba(6, 16, 30, .85), transparent); z-index: 1; pointer-events: none; }
+.hb-tag { position: absolute; z-index: 2; top: 16px; inset-inline-start: 16px; display: inline-grid; padding: 8px 16px; border-radius: 999px; background: rgba(10, 26, 47, .72); color: #fff; font-weight: 700; font-size: 1rem; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .6); transition: background .4s; }
+.hb-tag > span { grid-area: 1 / 1; transition: opacity .35s, transform .35s var(--ease); }
+.hb-a { opacity: 0; transform: translateY(6px); }
+.hero-ba.after .hb-tag { background: var(--blue); }
+.hero-ba.after .hb-b { opacity: 0; transform: translateY(-6px); }
+.hero-ba.after .hb-a { opacity: 1; transform: none; }
+.hero-ba figcaption { position: absolute; z-index: 2; inset-inline: 20px; bottom: 26px; color: #fff; display: flex; flex-direction: column; gap: 2px; }
+.hero-ba figcaption b { font-size: 1.25rem; }
+.hero-ba figcaption span { color: #C9D6EA; font-size: .95rem; }
+.hb-bar { position: absolute; z-index: 2; inset-inline: 20px; bottom: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.hb-bar i { display: block; height: 100%; background: #fff; transform-origin: right; transform: scaleX(0); }
+@media (max-width: 1080px) {
+  .hero-ba { width: min(340px, 82vw); margin-top: 8px; transform: none; }
+}

@@ -39,6 +39,7 @@
   function reels() {
     const short = (C.reviews || []).filter((r) => r.text.length > 14 && r.text.length < 130);
     if (Gili.quotes) Gili.quotes(document.getElementById('hero-review'), short);
+    heroBA();
     const videos = [...document.querySelectorAll('#vids video')];
     if (!videos.length) return;
     const play = (v) => { v.muted = true; v.defaultMuted = true; const p = v.play(); if (p && p.catch) p.catch(() => v.closest('.vid').classList.add('tap')); };
@@ -59,6 +60,29 @@
     }), { threshold: 0.15 });
     videos.forEach((v) => { near.observe(v); vis.observe(v); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) videos.forEach((v) => { if (v.dataset.vis === '1') play(v); }); });
+  }
+
+  /* ----- סרטון לפני/אחרי בבאנר: מתנגן לבד, התווית מתחלפת לפי הזמן ----- */
+  function heroBA() {
+    const box = document.getElementById('hero-ba');
+    const v = box && box.querySelector('video');
+    if (!v) return;
+    const CUT = 5.75; // השנייה שבה מתחיל ה"אחרי"
+    const bar = box.querySelector('.hb-bar i');
+    const play = () => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    let raf = 0;
+    const tick = () => {
+      const t = v.currentTime, d = v.duration || 12.5;
+      box.classList.toggle('after', t >= CUT);
+      if (bar) bar.style.transform = `scaleX(${Math.min(1, t / d)})`;
+      raf = requestAnimationFrame(tick);
+    };
+    v.addEventListener('playing', () => { box.classList.add('on'); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); });
+    v.addEventListener('pause', () => { cancelAnimationFrame(raf); if (!document.hidden && box.dataset.vis !== '0') setTimeout(play, 300); });
+    box.addEventListener('click', play);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { box.dataset.vis = e.isIntersecting ? '1' : '0'; e.isIntersecting ? play() : v.pause(); }, { threshold: 0.1 }).observe(box);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
+    play();
   }
 
   /* ----- אינסטגרם: פיד אמיתי כשמוגדר C.instagramFeed (Behold), אחרת תמונות מהאתר ----- */
