@@ -27,7 +27,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/styles.css?v=2eed24c6">
   <noscript><style>.reveal{opacity:1;transform:none}.hero-title .line>span{transform:none}.hero-chip,.hero-lead,.hero-actions,.hero-points{opacity:1;transform:none}</style></noscript>
   <script type="application/ld+json">
 {
@@ -258,9 +258,12 @@
       </ul>
     </div>
 
-    <div class="hero-phone-wrap">
-      <div class="phone hero-phone" data-reel="0"><div class="phone-notch"></div><div class="phone-screen"></div></div>
-    </div>
+    <aside class="hero-review" id="hero-review" aria-label="מה אומרים הלקוחות">
+      <span class="hr-stars" aria-hidden="true">★★★★★</span>
+      <blockquote></blockquote>
+      <span class="hr-who"></span>
+      <a class="hr-more" href="#reviews">כל הביקורות ←</a>
+    </aside>
   </div>
 
   <div class="paw-walk" aria-hidden="true"><span data-paw></span><span data-paw></span><span data-paw></span><span data-paw></span><span data-paw></span><span data-paw></span><span data-paw></span><span data-paw></span></div>
@@ -438,18 +441,22 @@
 </section>
 
 <!-- ================= REELS ================= -->
-<section class="section reels" id="reels">
-  <div class="wrap story-grid">
-    <div class="story-side reveal">
+<section class="reels show" id="reels" aria-roledescription="מצגת">
+  <div class="show-bg" aria-hidden="true"></div>
+  <div class="wrap show-grid">
+    <div class="show-copy">
       <h2>גילי בפעולה</h2>
-      <p class="story-lead">רגעים מהשולחן של גילי, מהרחצה ועד הדרך הביתה.</p>
-      <div class="st-big" id="story-cap" aria-live="polite"><span class="st-count"></span><b></b><small></small></div>
-      <div class="story-actions">
-        <a class="btn btn-glass" data-fb href="#">לסרטונים בפייסבוק</a>
-        <a class="btn btn-glass" data-ig href="#">באינסטגרם</a>
+      <p class="show-lead">רגעים מהשולחן של גילי, מהרחצה ועד הדרך הביתה.</p>
+      <div class="show-cap" aria-live="polite"><span class="show-count"></span><b></b><small></small></div>
+      <div class="show-bars"></div>
+      <div class="show-ctrl">
+        <button type="button" class="show-prev" aria-label="הקודם">›</button>
+        <button type="button" class="show-next" aria-label="הבא">‹</button>
+        <a class="btn btn-glass btn-sm" data-fb href="#">לסרטונים בפייסבוק</a>
+        <a class="btn btn-glass btn-sm" data-ig href="#">אינסטגרם</a>
       </div>
     </div>
-    <div class="phone story-phone reveal"><div class="phone-notch"></div><div class="phone-screen" id="story-main"></div></div>
+    <div class="show-media"></div>
   </div>
 </section>
 
@@ -637,12 +644,12 @@
 <a class="float-book" id="float-book" href="booking.html" aria-label="קביעת תור"><span data-icon="calendar">קביעת תור</span></a>
 <div class="sticky-cta"><a class="btn btn-book btn-lg" href="booking.html"><span data-icon="calendar">קביעת תור אונליין</span></a><a class="btn btn-call" data-tel href="#" aria-label="התקשרו לגילי"><span data-icon="phone"></span></a></div>
 
-<script src="js/config.js"></script>
-<script src="js/db.js"></script>
-<script src="js/common.js"></script>
-<script src="js/dogart.js"></script>
-<script src="js/story.js"></script>
-<script src="js/gallery.js"></script>
-<script src="js/home.js"></script>
+<script src="js/config.js?v=22595f92"></script>
+<script src="js/db.js?v=ca477731"></script>
+<script src="js/common.js?v=05d39e9a"></script>
+<script src="js/dogart.js?v=ed6d63f1"></script>
+<script src="js/story.js?v=51caa065"></script>
+<script src="js/gallery.js?v=a6797a1b"></script>
+<script src="js/home.js?v=334cc02f"></script>
 </body>
 </html>

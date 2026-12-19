@@ -37,12 +37,9 @@
 
   /* ----- סרטוני פייסבוק במסגרות טלפון ----- */
   function reels() {
-    const list = C.stories || [];
-    const hero = document.querySelector('[data-reel]');
-    if (hero && getComputedStyle(hero.parentElement).display !== 'none') {
-      Gili.story(hero.querySelector('.phone-screen'), (C.heroStories || [0, 1, 2]).map((k) => list[k]).filter(Boolean), { caption: 'overlay', duration: 3400 });
-    }
-    Gili.story(document.getElementById('story-main'), list, { caption: document.getElementById('story-cap'), duration: 3800 });
+    Gili.show(document.getElementById('reels'), C.showSlides || []);
+    const short = (C.reviews || []).filter((r) => r.text.length > 14 && r.text.length < 130);
+    Gili.quotes(document.getElementById('hero-review'), short);
   }
 
   /* ----- כרטיסי שירותים ----- */

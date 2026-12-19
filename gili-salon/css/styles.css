@@ -930,3 +930,59 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
   .reels .wrap.story-grid::before { content: 'גילי בפעולה'; font: 700 clamp(2rem, 6vw, 2.6rem)/1.1 var(--font); color: #fff; letter-spacing: -.02em; }
 }
 @media (max-width: 420px) { .story-phone { width: 290px; } .story-phone .phone-screen { width: 270px; height: 480px; } }
+
+/* ============================================================
+   "גילי בפעולה" — מצגת על כל רוחב האזור
+   ============================================================ */
+.show { position: relative; overflow: hidden; background: var(--ink); color: #fff; padding: clamp(70px, 8vw, 110px) 0; isolation: isolate; }
+.show-bg { position: absolute; inset: 0; z-index: -2; }
+.show-bg img { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; opacity: 0; transition: opacity 1.2s ease; filter: saturate(1.2); }
+.show-bg img.on { opacity: 1; }
+.show::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to left, rgba(10, 26, 47, .92) 0%, rgba(10, 26, 47, .72) 45%, rgba(10, 26, 47, .55) 100%); }
+.show-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(30px, 6vw, 90px); align-items: center; }
+.show-copy h2 { color: #fff; }
+.show-lead { color: #C9D6E7; font-size: 1.1rem; margin-bottom: 30px; }
+.show-cap { min-height: 128px; }
+.show-cap.in { animation: capIn .7s var(--ease) both; }
+@keyframes capIn { from { opacity: 0; transform: translateY(12px); } }
+.show-count { display: block; font-size: .88rem; color: #9DB2CC; margin-bottom: 8px; }
+.show-cap b { display: block; font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.show-cap small { display: block; font-size: 1.12rem; color: #DCE6F4; margin-top: 8px; }
+.show-bars { display: flex; gap: 6px; margin: 26px 0 22px; direction: rtl; }
+.show-bars button { flex: 1; height: 22px; padding: 9px 0; border: 0; background: transparent; cursor: pointer; }
+.show-bars button::before { content: ''; display: block; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .25); }
+.show-bars button { position: relative; }
+.show-bars b { position: absolute; inset: 9px 0 auto 0; height: 4px; border-radius: 4px; background: #fff; transform: scaleX(0); transform-origin: right; }
+.show-bars .done b { transform: scaleX(1); }
+.show-bars .run b { animation: showbar var(--dur) linear forwards; }
+.show.paused .show-bars .run b { animation-play-state: paused; }
+@keyframes showbar { to { transform: scaleX(1); } }
+.show-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.show-prev, .show-next { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, .4); background: transparent; color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; transition: background .25s, color .25s; }
+.show-prev:hover, .show-next:hover { background: #fff; color: var(--ink); }
+.show-ctrl .btn { margin-inline-start: 6px; }
+.show-media { position: relative; height: min(70vh, 620px); border-radius: 28px; overflow: hidden; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8); background: rgba(255, 255, 255, .05); }
+.show-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.06); transition: opacity 1s ease, transform 0s linear 1s; }
+.show-media img.on { opacity: 1; transform: scale(1); transition: opacity 1s ease, transform calc(var(--dur) + 1.2s) linear; }
+@media (max-width: 1080px) {
+  .show-grid { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .show-media { order: -1; height: min(62svh, 560px); }
+  .show-copy h2 { margin-bottom: 4px; } .show-lead { margin-bottom: 18px; }
+  .show::before { background: linear-gradient(to top, rgba(10, 26, 47, .95) 0%, rgba(10, 26, 47, .75) 55%, rgba(10, 26, 47, .6) 100%); }
+  .reels.show .wrap.show-grid::before { content: none; }
+}
+@media (max-width: 760px) { .show-cap { min-height: 112px; } .show-ctrl .btn { flex: 1; margin: 0; } }
+
+/* כרטיס ביקורות מתחלפות בבאנר (במקום הטלפון) */
+.hero-review { justify-self: center; width: min(360px, 100%); padding: 26px 28px 22px; border-radius: 26px; background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); color: #fff; box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .8); animation: floaty 7s ease-in-out infinite; }
+.hero-review .hr-stars { color: #FFD66B; letter-spacing: 3px; font-size: 1.1rem; }
+.hero-review blockquote { margin: 12px 0 14px; font-size: 1.12rem; line-height: 1.6; min-height: 5.2em; }
+.hero-review.in blockquote, .hero-review.in .hr-who { animation: capIn .7s var(--ease) both; }
+.hr-who { display: block; color: #C9D6E7; font-size: .9rem; }
+.hr-more { display: inline-block; margin-top: 14px; color: var(--blue-2); font-weight: 600; font-size: .92rem; text-decoration: none; }
+@media (max-width: 1080px) { .hero-review { display: none; } }
+.show-bg img { inset: -4%; width: auto; height: auto; min-width: 108%; min-height: 108%; left: -4%; right: -4%; }
+@media (max-width: 760px) {
+  .show-ctrl { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .show-ctrl .btn { min-height: 48px; padding-inline: 10px; font-size: .88rem; }
+}

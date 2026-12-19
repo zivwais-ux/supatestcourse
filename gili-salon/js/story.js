@@ -1,64 +1,70 @@
 /* ============================================================
-   מצגת בסגנון סטורי: פריימים מהסרטונים של גילי, מעבר רך וזום עדין,
-   פסי התקדמות למעלה וכיתוב. בלי וידאו — עובד בכל מכשיר.
-   Gili.story(container, slides, { caption: 'overlay' | element })
+   מצגת "גילי בפעולה" על כל רוחב האזור, ו"ביקורות מתחלפות" בבאנר.
+   רק תמונות ו-CSS — בלי וידאו, כך שזה עובד בכל מכשיר ובכל חיבור.
    ============================================================ */
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function story(el, slides, opts = {}) {
-    if (!el || !slides || !slides.length) return;
-    const DUR = opts.duration || 3800;
-    const overlay = opts.caption === 'overlay';
-    el.classList.add('story');
-    el.style.setProperty('--dur', DUR + 'ms');
-    el.innerHTML = `
-      <div class="st-bars">${slides.map(() => '<i><b></b></i>').join('')}</div>
-      ${slides.map((s, i) => `<img class="st-img" src="${s.img}" alt="${esc(s.title)}" ${i < 2 ? '' : 'loading="lazy"'} decoding="async" style="object-position:${s.pos || '50% 40%'}">`).join('')}
-      ${overlay ? '<div class="st-cap"><b></b><small></small></div>' : ''}
-      <button type="button" class="st-tap st-prev" aria-label="הקודם"></button>
-      <button type="button" class="st-tap st-next" aria-label="הבא"></button>`;
-    const imgs = [...el.querySelectorAll('.st-img')], bars = [...el.querySelectorAll('.st-bars i')];
-    const capEl = overlay ? el.querySelector('.st-cap') : opts.caption;
+  /** מצגת: רקע מטושטש על כל האזור + תמונה חדה + כיתוב + פסי התקדמות */
+  function show(root, slides, opts = {}) {
+    if (!root || !slides || !slides.length) return;
+    const DUR = opts.duration || 4200;
+    const bg = root.querySelector('.show-bg'), media = root.querySelector('.show-media'), cap = root.querySelector('.show-cap'), barsEl = root.querySelector('.show-bars');
+    root.style.setProperty('--dur', DUR + 'ms');
+    bg.innerHTML = slides.map((s) => `<img src="${s.blur}" alt="" aria-hidden="true" decoding="async">`).join('');
+    media.innerHTML = slides.map((s, i) => `<img src="${s.img}" alt="${esc(s.title)}" decoding="async" ${i < 2 ? '' : 'loading="lazy"'} style="object-position:${s.pos || '50% 40%'}">`).join('');
+    barsEl.innerHTML = slides.map((_, i) => `<button type="button" aria-label="תמונה ${i + 1}"><b></b></button>`).join('');
+    const bgs = [...bg.children], imgs = [...media.children], bars = [...barsEl.children];
     let i = -1, timer = null, paused = false, visible = true;
 
-    function show(n) {
+    function go(n) {
       i = (n + slides.length) % slides.length;
-      imgs.forEach((im, k) => im.classList.toggle('on', k === i));
-      bars.forEach((b, k) => { b.className = k < i ? 'done' : k === i ? 'run' : ''; });
-      // לאתחל את האנימציה של הפס הנוכחי
-      const cur = bars[i]; cur.classList.remove('run'); void cur.offsetWidth; cur.classList.add('run');
-      if (capEl) {
-        const s = slides[i];
-        capEl.classList.remove('in'); void capEl.offsetWidth;
-        capEl.querySelector('b').textContent = s.title;
-        capEl.querySelector('small').textContent = s.text || '';
-        capEl.classList.add('in');
-        const count = capEl.querySelector('.st-count'); if (count) count.textContent = `${i + 1} מתוך ${slides.length}`;
-      }
-      schedule();
+      [bgs, imgs].forEach((set) => set.forEach((el, k) => el.classList.toggle('on', k === i)));
+      bars.forEach((b, k) => { b.className = k < i ? 'done' : ''; });
+      void bars[i].offsetWidth; bars[i].className = 'run';
+      const s = slides[i];
+      cap.classList.remove('in'); void cap.offsetWidth;
+      cap.querySelector('.show-count').textContent = `${i + 1} מתוך ${slides.length}`;
+      cap.querySelector('b').textContent = s.title;
+      cap.querySelector('small').textContent = s.text || '';
+      cap.classList.add('in');
+      // טוענים מראש את התמונה הבאה
+      const nx = imgs[(i + 1) % imgs.length]; if (nx.loading === 'lazy') nx.loading = 'eager';
+      tick();
     }
-    function schedule() { clearTimeout(timer); if (!paused && visible && !reduce) timer = setTimeout(() => show(i + 1), DUR); }
-    const setPaused = (p) => { paused = p; el.classList.toggle('paused', p); if (p) clearTimeout(timer); else schedule(); };
+    function tick() { clearTimeout(timer); if (!paused && visible && !reduce) timer = setTimeout(() => go(i + 1), DUR); }
+    const pause = (p) => { paused = p; root.classList.toggle('paused', p || !visible); tick(); };
 
-    el.querySelector('.st-next').addEventListener('click', () => show(i + 1));
-    el.querySelector('.st-prev').addEventListener('click', () => show(i - 1));
-    el.addEventListener('mouseenter', () => setPaused(true));
-    el.addEventListener('mouseleave', () => setPaused(false));
+    barsEl.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(bars.indexOf(b)); });
+    root.querySelector('.show-next').addEventListener('click', () => go(i + 1));
+    root.querySelector('.show-prev').addEventListener('click', () => go(i - 1));
+    media.addEventListener('mouseenter', () => pause(true));
+    media.addEventListener('mouseleave', () => pause(false));
     let x0 = null;
-    el.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; setPaused(true); }, { passive: true });
-    el.addEventListener('touchend', (e) => {
-      const dx = e.changedTouches[0].clientX - (x0 ?? 0); setPaused(false);
-      if (Math.abs(dx) > 40) show(i + (dx < 0 ? -1 : 1)); // RTL: החלקה ימינה = הבא
-    });
+    media.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    media.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - (x0 ?? 0); if (Math.abs(dx) > 40) go(i + (dx > 0 ? 1 : -1)); });
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver((es) => { visible = es[0].isIntersecting; el.classList.toggle('paused', !visible || paused); if (visible) schedule(); else clearTimeout(timer); }, { threshold: 0.25 }).observe(el);
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; root.classList.toggle('paused', paused || !visible); tick(); }, { threshold: 0.2 }).observe(root);
     }
-    // טעינה מוקדמת של כל הפריימים אחרי שהעמוד נטען
-    window.addEventListener('load', () => imgs.forEach((im) => { im.loading = 'eager'; }), { once: true });
-    show(0);
+    document.addEventListener('visibilitychange', () => { visible = !document.hidden; tick(); });
+    go(0);
   }
 
-  window.Gili = Object.assign(window.Gili || {}, { story });
+  /** כרטיס ביקורות מתחלפות (בבאנר) */
+  function quotes(el, list, every = 5200) {
+    if (!el || !list || !list.length) return;
+    const q = el.querySelector('blockquote'), who = el.querySelector('.hr-who');
+    let i = 0;
+    const set = () => {
+      const r = list[i % list.length];
+      el.classList.remove('in'); void el.offsetWidth;
+      q.textContent = r.text; who.textContent = `${r.name} · ביקורת בגוגל`;
+      el.classList.add('in'); i++;
+    };
+    set();
+    if (!reduce && list.length > 1) setInterval(() => { if (!document.hidden) set(); }, every);
+  }
+
+  window.Gili = Object.assign(window.Gili || {}, { show, quotes });
 })();
