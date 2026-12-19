@@ -219,7 +219,7 @@
   window.Gili = Object.assign(window.Gili || {}, { home: { servicesHTML, reviewsHTML } });
 
   document.addEventListener('DOMContentLoaded', () => {
-    hush(); tones(); services(); reels(); instagram(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
+    hush(); services(); reels(); instagram(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
     requestAnimationFrame(() => document.body.classList.add('loaded'));
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
     document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
