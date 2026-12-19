@@ -38,29 +38,37 @@
   /* ----- סרטוני פייסבוק במסגרות טלפון ----- */
   function reels() {
     const list = C.reels || [];
-    const vid = (r, cls, extra = '') => `<video class="${cls}" muted loop playsinline ${extra} poster="${r.poster}" aria-label="סרטון מהמספרה של גילי"><source src="${r.src}" type="video/mp4"></video>`;
-    // מנגן כשהסרטון במסך, עוצר כשהוא יוצא — חוסך סוללה ונתונים
+    const vid = (src, poster, preload) => `<video class="reel-video" muted loop playsinline autoplay preload="${preload}" poster="${poster}" aria-label="סרטון מהמספרה של גילי"><source src="${src}" type="video/mp4"></video>`;
+    const play = (v) => { v.muted = true; const p = v.play(); if (p && p.catch) p.catch(() => {}); };
+    // מנגן כשהסרטון במסך (מתחיל לטעון מעט לפני), עוצר כשהוא יוצא; ממשיך לבד אם הדפדפן עצר אותו
     const watch = (videos) => {
-      if (!('IntersectionObserver' in window)) { videos.forEach((v) => { v.preload = 'auto'; v.play().catch(() => {}); }); return; }
-      const io = new IntersectionObserver((es) => es.forEach((e) => {
+      videos.forEach((v) => {
+        v.addEventListener('pause', () => { if (v.dataset.vis === '1' && !document.hidden) setTimeout(() => play(v), 400); });
+        v.addEventListener('stalled', () => { if (v.dataset.vis === '1') { v.load(); play(v); } });
+        v.addEventListener('click', () => (v.paused ? play(v) : null)); // אם מצב חיסכון בסוללה חסם ניגון — נגיעה בסרטון מפעילה
+      });
+      if (!('IntersectionObserver' in window)) { videos.forEach((v) => { v.dataset.vis = '1'; v.preload = 'auto'; play(v); }); return; }
+      const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.target.preload === 'none') { e.target.preload = 'auto'; e.target.load(); } }), { rootMargin: '900px 900px' });
+      const vis = new IntersectionObserver((es) => es.forEach((e) => {
         const v = e.target;
-        if (e.isIntersecting) { if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); } v.play().catch(() => {}); }
-        else v.pause();
-      }), { rootMargin: '200px 0px', threshold: 0.15 });
-      videos.forEach((v) => io.observe(v));
+        v.dataset.vis = e.isIntersecting ? '1' : '0';
+        if (e.isIntersecting) { if (v.preload === 'none') { v.preload = 'auto'; v.load(); } play(v); } else v.pause();
+      }), { threshold: 0.2 });
+      videos.forEach((v) => { near.observe(v); vis.observe(v); });
     };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) document.querySelectorAll('video.reel-video').forEach((v) => { if (v.dataset.vis === '1') play(v); }); });
+
     const hero = document.querySelector('[data-reel]');
     if (hero && list[0] && getComputedStyle(hero.parentElement).display !== 'none') {
-      hero.querySelector('.phone-screen').innerHTML = vid(list[0], 'reel-video', 'autoplay preload="auto"');
-      const v = hero.querySelector('video'); v.play().catch(() => {});
-      watch([v]);
+      hero.querySelector('.phone-screen').innerHTML = vid(C.heroReel || list[0].src, list[0].poster, 'auto');
+      const v = hero.querySelector('video'); play(v); watch([v]);
     }
     const row = document.getElementById('reel-row');
     if (!row) return;
     row.innerHTML = list.map((r, i) => `
       <div class="phone reel reveal" style="transition-delay:${i * 90}ms">
         <div class="phone-notch"></div>
-        <div class="phone-screen">${vid(r, 'reel-video', 'preload="none"')}</div>
+        <div class="phone-screen">${vid(r.src, r.poster, 'none')}</div>
       </div>`).join('');
     watch([...row.querySelectorAll('video')]);
   }

@@ -871,3 +871,18 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
 .hero-phone .phone-notch { top: 20px; width: 92px; height: 24px; margin-left: -46px; }
 @media (max-width: 1280px) and (min-width: 1081px) { .hero-phone { width: 300px; } .hero-phone .phone-screen { width: 278px; height: 494px; } }
 @media (max-height: 760px) and (min-width: 1081px) { .hero-phone { width: 286px; } .hero-phone .phone-screen { width: 264px; height: 470px; } }
+
+/* שורת הסרטונים — במחשב נכנסת במלואה בלי גלילה הצידה; בנייד החלקה חופשית */
+@media (min-width: 1081px) {
+  .reel-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; overflow: visible; padding: 10px 0 30px; width: min(1240px, 100% - 40px); margin-inline: auto; -webkit-mask-image: none; mask-image: none; }
+  .reel-row .phone { width: 100%; padding: 8px; border-radius: 38px; }
+  .reel-row .phone-screen { width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 31px; }
+  .reel-row .phone-notch { top: 14px; width: 30%; height: 18px; margin-left: -15%; }
+}
+@media (max-width: 1080px) {
+  .reel-row { scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
+  .reel-row .phone { width: 240px; padding: 8px; border-radius: 40px; }
+  .reel-row .phone-screen { width: 224px; height: 398px; border-radius: 32px; }
+  .reel-row .phone-notch { top: 14px; width: 70px; height: 18px; margin-left: -35px; }
+}
+.reel-video { cursor: pointer; }
