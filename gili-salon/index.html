@@ -27,7 +27,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=2eed24c6">
+  <link rel="stylesheet" href="css/styles.css?v=147d046c">
   <noscript><style>.reveal{opacity:1;transform:none}.hero-title .line>span{transform:none}.hero-chip,.hero-lead,.hero-actions,.hero-points{opacity:1;transform:none}</style></noscript>
   <script type="application/ld+json">
 {
@@ -441,22 +441,58 @@
 </section>
 
 <!-- ================= REELS ================= -->
-<section class="reels show" id="reels" aria-roledescription="מצגת">
-  <div class="show-bg" aria-hidden="true"></div>
-  <div class="wrap show-grid">
-    <div class="show-copy">
+<section class="section reels" id="reels">
+  <div class="wrap">
+    <header class="section-head reveal">
       <h2>גילי בפעולה</h2>
-      <p class="show-lead">רגעים מהשולחן של גילי, מהרחצה ועד הדרך הביתה.</p>
-      <div class="show-cap" aria-live="polite"><span class="show-count"></span><b></b><small></small></div>
-      <div class="show-bars"></div>
-      <div class="show-ctrl">
-        <button type="button" class="show-prev" aria-label="הקודם">›</button>
-        <button type="button" class="show-next" aria-label="הבא">‹</button>
-        <a class="btn btn-glass btn-sm" data-fb href="#">לסרטונים בפייסבוק</a>
-        <a class="btn btn-glass btn-sm" data-ig href="#">אינסטגרם</a>
-      </div>
+      <p>רחצה, מספריים ותוצאות, ישר מהמספרה.</p>
+    </header>
+  </div>
+  <div class="vids" id="vids">
+      <figure class="vid">
+        <video muted loop playsinline autoplay preload="none" poster="assets/video/reel-v1.webp" aria-label="סרטון: שיצו מוכן ומפונק"><source src="assets/video/reel-v1.mp4" type="video/mp4"></video>
+        <figcaption>שיצו מוכן ומפונק</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted loop playsinline autoplay preload="none" poster="assets/video/reel-v2.webp" aria-label="סרטון: יוצאים מהמספרה"><source src="assets/video/reel-v2.mp4" type="video/mp4"></video>
+        <figcaption>יוצאים מהמספרה</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted loop playsinline autoplay preload="none" poster="assets/video/reel-v3.webp" aria-label="סרטון: פומרניאן על השולחן"><source src="assets/video/reel-v3.mp4" type="video/mp4"></video>
+        <figcaption>פומרניאן על השולחן</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted loop playsinline autoplay preload="none" poster="assets/video/reel-v4.webp" aria-label="סרטון: בדרך הביתה"><source src="assets/video/reel-v4.mp4" type="video/mp4"></video>
+        <figcaption>בדרך הביתה</figcaption>
+      </figure>
+      <figure class="vid">
+        <video muted loop playsinline autoplay preload="none" poster="assets/video/reel-v5.webp" aria-label="סרטון: אחרי הרחצה"><source src="assets/video/reel-v5.mp4" type="video/mp4"></video>
+        <figcaption>אחרי הרחצה</figcaption>
+      </figure>
+  </div>
+  <div class="wrap center">
+    <a class="btn btn-glass" data-fb href="#">עוד סרטונים בפייסבוק</a>
+  </div>
+</section>
+
+<!-- ================= INSTAGRAM ================= -->
+<section class="section insta" id="instagram">
+  <div class="wrap">
+    <div class="ig-head reveal">
+      <a class="ig-profile" data-ig href="#">
+        <span class="ig-avatar"><img src="assets/img/gili-avatar.jpg" alt="" width="72" height="72" loading="lazy"></span>
+        <span class="ig-name"><b>@gilis_scissors</b><small>המספריים של גילי באינסטגרם</small></span>
+      </a>
+      <a class="btn btn-primary" data-ig href="#"><span data-icon="instagram"></span> לעקוב באינסטגרם</a>
     </div>
-    <div class="show-media"></div>
+    <div class="ig-grid" id="ig-grid">
+      <a class="ig-tile" data-ig href="#" aria-label="לאינסטגרם של גילי"><img src="assets/img/w/maltipoo-480.webp" alt="מלטיפו אחרי טיפוח" loading="lazy" decoding="async" width="480" height="480"><span class="ig-ov" aria-hidden="true"><span data-icon="instagram"></span></span></a>
+      <a class="ig-tile" data-ig href="#" aria-label="לאינסטגרם של גילי"><img src="assets/img/w/shiba-480.webp" alt="שיבה אינו אחרי רחצה" loading="lazy" decoding="async" width="480" height="480"><span class="ig-ov" aria-hidden="true"><span data-icon="instagram"></span></span></a>
+      <a class="ig-tile" data-ig href="#" aria-label="לאינסטגרם של גילי"><img src="assets/img/w/red-poodle-480.webp" alt="פודל אדום אחרי תספורת" loading="lazy" decoding="async" width="480" height="480"><span class="ig-ov" aria-hidden="true"><span data-icon="instagram"></span></span></a>
+      <a class="ig-tile" data-ig href="#" aria-label="לאינסטגרם של גילי"><img src="assets/img/w/cat-fold-480.webp" alt="חתול סקוטי אחרי טיפוח" loading="lazy" decoding="async" width="480" height="480"><span class="ig-ov" aria-hidden="true"><span data-icon="instagram"></span></span></a>
+      <a class="ig-tile" data-ig href="#" aria-label="לאינסטגרם של גילי"><img src="assets/img/w/apricot-after-480.webp" alt="פודל משמשי אחרי תספורת" loading="lazy" decoding="async" width="480" height="480"><span class="ig-ov" aria-hidden="true"><span data-icon="instagram"></span></span></a>
+      <a class="ig-tile" data-ig href="#" aria-label="לאינסטגרם של גילי"><img src="assets/img/w/black-dog-sit-480.webp" alt="כלב שחור אחרי טיפוח" loading="lazy" decoding="async" width="480" height="480"><span class="ig-ov" aria-hidden="true"><span data-icon="instagram"></span></span></a>
+    </div>
   </div>
 </section>
 
@@ -644,12 +680,12 @@
 <a class="float-book" id="float-book" href="booking.html" aria-label="קביעת תור"><span data-icon="calendar">קביעת תור</span></a>
 <div class="sticky-cta"><a class="btn btn-book btn-lg" href="booking.html"><span data-icon="calendar">קביעת תור אונליין</span></a><a class="btn btn-call" data-tel href="#" aria-label="התקשרו לגילי"><span data-icon="phone"></span></a></div>
 
-<script src="js/config.js?v=22595f92"></script>
+<script src="js/config.js?v=63509b9d"></script>
 <script src="js/db.js?v=ca477731"></script>
-<script src="js/common.js?v=05d39e9a"></script>
-<script src="js/dogart.js?v=ed6d63f1"></script>
+<script src="js/common.js?v=8dd8dafa"></script>
 <script src="js/story.js?v=51caa065"></script>
+<script src="js/dogart.js?v=ed6d63f1"></script>
 <script src="js/gallery.js?v=a6797a1b"></script>
-<script src="js/home.js?v=334cc02f"></script>
+<script src="js/home.js?v=1f69eeaf"></script>
 </body>
 </html>

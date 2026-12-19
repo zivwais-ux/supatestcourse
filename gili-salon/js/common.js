@@ -37,6 +37,8 @@
   }
 
   const ICONS = {
+    play: '<path d="M8 5v14l11-7z"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
     scissors: '<path d="M6 3a3 3 0 100 6 3 3 0 000-6zm0 12a3 3 0 100 6 3 3 0 000-6zM8.1 8.1L20 20M8.1 15.9L20 4" />',
     bath: '<path d="M4 12h16v3a5 5 0 01-5 5H9a5 5 0 01-5-5v-3zM6 12V6a2 2 0 014 0M7 20l-1 2M17 20l1 2"/>',
     comb: '<path d="M3 8h18v4H3zM5 12v6M8 12v6M11 12v6M14 12v6M17 12v6M20 12v6"/>',

@@ -986,3 +986,44 @@ body.loaded .next-free { animation: rise .8s var(--ease) .6s both; }
   .show-ctrl { display: grid; grid-template-columns: 48px 48px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .show-ctrl .btn { min-height: 48px; padding-inline: 10px; font-size: .88rem; }
 }
+
+/* ================= סרטונים (ללא טלפונים) ================= */
+.reels { position: relative; background: radial-gradient(120% 80% at 50% 0%, var(--navy-2) 0%, var(--navy) 45%, var(--ink) 100%); }
+.vids { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; width: min(1240px, 100% - 40px); margin: 10px auto 34px; align-items: start; }
+.vid { position: relative; margin: 0; aspect-ratio: 9 / 16; border-radius: 26px; overflow: hidden; background: #0d1f38; box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .8), 0 0 0 1px rgba(255, 255, 255, .08) inset; transition: transform .5s var(--ease), box-shadow .5s var(--ease); cursor: pointer; isolation: isolate; }
+.vid:nth-child(even) { margin-top: 46px; }
+.vid:hover { transform: translateY(-6px); box-shadow: 0 40px 70px -30px rgba(0, 0, 0, .9), 0 0 0 1px rgba(110, 152, 240, .45) inset; }
+.vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.vid::after { content: ''; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(to top, rgba(6, 16, 30, .8), transparent); pointer-events: none; z-index: 1; }
+.vid figcaption { position: absolute; z-index: 2; inset-inline: 16px; bottom: 14px; color: #fff; font-weight: 500; font-size: .95rem; display: flex; align-items: center; gap: 8px; }
+.vid figcaption::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--blue-2); box-shadow: 0 0 0 4px rgba(110, 152, 240, .25); flex: none; }
+.vid.on figcaption::before { animation: livedot 1.6s ease-in-out infinite; }
+@keyframes livedot { 50% { box-shadow: 0 0 0 7px rgba(110, 152, 240, 0); } }
+.reels .center .btn { margin: 0 5px; }
+@media (max-width: 900px) {
+  .vids { display: flex; width: auto; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 20px 26px; margin: 0 0 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-padding-inline: 20px; }
+  .vids::-webkit-scrollbar { display: none; }
+  .vid { flex: 0 0 min(58vw, 260px); scroll-snap-align: start; border-radius: 22px; }
+  .vid:nth-child(even) { margin-top: 0; }
+}
+
+/* ================= אינסטגרם ================= */
+.insta { background: #fff; }
+.ig-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-bottom: 26px; }
+.ig-profile { display: flex; align-items: center; gap: 16px; color: var(--ink); text-decoration: none; }
+.ig-avatar { width: 76px; height: 76px; border-radius: 50%; padding: 3px; background: conic-gradient(from 200deg, var(--blue), var(--blue-2), var(--navy), var(--blue)); flex: none; }
+.ig-avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid #fff; display: block; }
+.ig-name { display: flex; flex-direction: column; gap: 2px; }
+.ig-name b { font-size: clamp(1.25rem, 3vw, 1.6rem); direction: ltr; text-align: right; letter-spacing: -.01em; }
+.ig-name small { color: #5B6B80; font-size: .95rem; }
+.ig-head .btn [data-icon], .ig-head .btn svg { width: 20px; height: 20px; }
+.ig-head .btn { display: inline-flex; align-items: center; gap: 8px; }
+.ig-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.ig-tile { position: relative; display: block; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--blue-soft); }
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease); }
+.ig-ov { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(17, 41, 74, .45); color: #fff; opacity: 0; transition: opacity .3s; }
+.ig-ov svg { width: 34px; height: 34px; }
+.ig-tile:hover img { transform: scale(1.06); }
+.ig-tile:hover .ig-ov, .ig-tile:focus-visible .ig-ov { opacity: 1; }
+@media (max-width: 900px) { .ig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; } .ig-tile { border-radius: 10px; } }
+@media (max-width: 560px) { .ig-head { flex-direction: column; align-items: stretch; } .ig-head .btn { justify-content: center; } .ig-avatar { width: 64px; height: 64px; } }

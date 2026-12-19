@@ -35,11 +35,49 @@
     v.load();
   }
 
-  /* ----- סרטוני פייסבוק במסגרות טלפון ----- */
+  /* ----- סרטונים: מושתקים, בלופ, מתנגנים לבד כשהם במסך ----- */
   function reels() {
-    Gili.show(document.getElementById('reels'), C.showSlides || []);
     const short = (C.reviews || []).filter((r) => r.text.length > 14 && r.text.length < 130);
-    Gili.quotes(document.getElementById('hero-review'), short);
+    if (Gili.quotes) Gili.quotes(document.getElementById('hero-review'), short);
+    const videos = [...document.querySelectorAll('#vids video')];
+    if (!videos.length) return;
+    const play = (v) => { v.muted = true; v.defaultMuted = true; const p = v.play(); if (p && p.catch) p.catch(() => v.closest('.vid').classList.add('tap')); };
+    const load = (v) => { if (v.dataset.ld) return; v.dataset.ld = '1'; v.preload = 'auto'; v.load(); };
+    videos.forEach((v) => {
+      v.muted = true;
+      v.addEventListener('playing', () => v.closest('.vid').classList.add('on', 'tap-off'));
+      v.addEventListener('pause', () => { if (v.dataset.vis === '1' && !document.hidden) setTimeout(() => play(v), 300); });
+      v.addEventListener('stalled', () => { if (v.dataset.vis === '1') play(v); });
+      v.closest('.vid').addEventListener('click', () => { load(v); play(v); });
+    });
+    if (!('IntersectionObserver' in window)) { videos.forEach((v) => { v.dataset.vis = '1'; load(v); play(v); }); return; }
+    // מתחילים לטעון מוקדם (כשהאזור מתקרב), מנגנים כשרואים, עוצרים כשיוצאים מהמסך
+    const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) load(e.target); }), { rootMargin: '1200px 600px' });
+    const vis = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target; v.dataset.vis = e.isIntersecting ? '1' : '0';
+      if (e.isIntersecting) { load(v); play(v); } else v.pause();
+    }), { threshold: 0.15 });
+    videos.forEach((v) => { near.observe(v); vis.observe(v); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) videos.forEach((v) => { if (v.dataset.vis === '1') play(v); }); });
+  }
+
+  /* ----- אינסטגרם: פיד אמיתי כשמוגדר C.instagramFeed (Behold), אחרת תמונות מהאתר ----- */
+  async function instagram() {
+    const grid = document.getElementById('ig-grid');
+    if (!grid || !C.instagramFeed) return;
+    try {
+      const res = await fetch(C.instagramFeed);
+      if (!res.ok) return;
+      const data = await res.json();
+      const posts = (Array.isArray(data) ? data : data.posts || []).slice(0, C.instagramCount || 6);
+      if (!posts.length) return;
+      const esc = (t) => String(t || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      grid.innerHTML = posts.map((p) => {
+        const img = (p.sizes && (p.sizes.medium || p.sizes.large || {}).mediaUrl) || (p.mediaType === 'VIDEO' ? p.thumbnailUrl : p.mediaUrl) || p.thumbnailUrl;
+        const alt = esc((p.prunedCaption || p.caption || 'פוסט מהאינסטגרם של גילי').slice(0, 90));
+        return `<a class="ig-tile" href="${esc(p.permalink)}" target="_blank" rel="noopener"><img src="${esc(img)}" alt="${alt}" loading="lazy" decoding="async"><span class="ig-ov" aria-hidden="true">${Gili.icon(p.mediaType === 'VIDEO' ? 'play' : 'instagram')}</span></a>`;
+      }).join('');
+    } catch (e) { /* נשארות תמונות הגיבוי */ }
   }
 
   /* ----- כרטיסי שירותים ----- */
@@ -143,7 +181,7 @@
   window.Gili = Object.assign(window.Gili || {}, { home: { servicesHTML, reviewsHTML } });
 
   document.addEventListener('DOMContentLoaded', () => {
-    services(); reels(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
+    services(); reels(); instagram(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
     requestAnimationFrame(() => document.body.classList.add('loaded'));
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
     document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));

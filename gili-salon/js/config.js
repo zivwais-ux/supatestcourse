@@ -62,19 +62,10 @@ window.GILI_CONFIG = {
   heroVideo: '',
 
   /* סרטונים מעמוד הפייסבוק של גילי (מוטמעים באתר) */
-  /* מצגת "גילי בפעולה": תמונות מהגלריה ופריימים מהסרטונים של גילי */
-  showSlides: [
-    { img: 'assets/img/reel/s1.webp', blur: 'assets/img/blur/s1.jpg', title: 'מתחילים ברחצה', text: 'שמפו עדין ושטיפה יסודית' },
-    { img: 'assets/img/w/aussie-1200.webp', blur: 'assets/img/blur/aussie.jpg', title: 'רועה אוסטרלי', text: 'רחצה, דילול והברשה', pos: '45% 35%' },
-    { img: 'assets/img/reel/s3.webp', blur: 'assets/img/blur/s3.jpg', title: 'עבודה על הפרווה', text: 'מברשת, מספריים והרבה סבלנות' },
-    { img: 'assets/img/w/red-after-800.webp', blur: 'assets/img/blur/red-after.jpg', title: 'פודל טוי אחרי תספורת', text: 'עגול, רך ומסודר' },
-    { img: 'assets/img/reel/s5.webp', blur: 'assets/img/blur/s5.jpg', title: 'שיצו עם בנדנה', text: 'מוכן לחזור הביתה' },
-    { img: 'assets/img/w/cat-gray-800.webp', blur: 'assets/img/blur/cat-gray.jpg', title: 'גם חתולים', text: 'בריטי כחול אחרי טיפוח' },
-    { img: 'assets/img/w/duo-after-800.webp', blur: 'assets/img/blur/duo-after.jpg', title: 'ביישון ופודל', text: 'שניים באותו ביקור' },
-    { img: 'assets/img/reel/s8.webp', blur: 'assets/img/blur/s8.jpg', title: 'בדרך הביתה', text: 'עם פפיון תכלת וזנב מכשכש' },
-    { img: 'assets/img/w/shih-tzu-800.webp', blur: 'assets/img/blur/shih-tzu.jpg', title: 'שיצו עם קוקו', text: 'טיפוח ועיצוב פרווה ארוכה' },
-    { img: 'assets/img/reel/s7.webp', blur: 'assets/img/blur/s7.jpg', title: 'יוצאים מהמספרה', text: 'נקי, רענן ומאושר' }
-  ],
+  /* אינסטגרם: כתובת פיד JSON מ-Behold.so (חינם). גילי מחברת שם את חשבון האינסטגרם,
+     יוצרת פיד מסוג JSON ומדביקה כאן את הכתובת. ריק = מוצגות תמונות מהאתר עם קישור לפרופיל. */
+  instagramFeed: '',
+  instagramCount: 6,
 
   /* תבניות הודעות SMS (אותן תבניות משמשות את פונקציית ה-Edge ב-Supabase) */
   sms: {
