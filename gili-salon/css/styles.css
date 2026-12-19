@@ -1225,7 +1225,7 @@ body.deep .avatar { background: var(--blue); }
 body.deep .final-cta { background: transparent; }
 body.deep .final-cta::before { background: radial-gradient(60% 70% at 50% 50%, rgba(36, 87, 214, .35), rgba(8, 22, 49, .9) 75%), linear-gradient(to bottom, #0D2550 0%, transparent 18%, transparent 82%, #081631 100%); }
 body.deep .final-cta p { color: var(--d-muted); }
-body.deep .site-footer { color: var(--d-muted); border-top: 1px solid var(--d-line); }
+body.deep .site-footer { color: var(--d-muted); }
 body.deep .foot-cols a { color: var(--d-text); }
 /* מעבר רך מהבאנר לסקשן הבא — בלי קו */
 body.deep .hero::after { content: ''; position: absolute; inset: auto 0 0 0; height: 160px; z-index: 3; background: linear-gradient(to bottom, rgba(10, 26, 47, 0), #0A1A2F); pointer-events: none; }
@@ -1259,3 +1259,40 @@ body.deep .map-card iframe { filter: invert(.92) hue-rotate(190deg) saturate(.55
 
 /* כרטיסי זכוכית שקטים יותר כשהרקע מתבהר */
 body.deep .rv, body.deep .cred, body.deep .process-art { box-shadow: none; }
+
+/* ============================================================
+   רקע חי: שלושה שדות אור כחולים שנעים לאט מאחורי התוכן,
+   מחליפים גוון לפי הסקשן שבמסך, עם גרעין עדין לעומק.
+   ============================================================ */
+@property --a1 { syntax: '<color>'; inherits: true; initial-value: #2457D6; }
+@property --a2 { syntax: '<color>'; inherits: true; initial-value: #1E7BD8; }
+@property --a3 { syntax: '<color>'; inherits: true; initial-value: #2A3C9E; }
+body.deep { --a1: #2457D6; --a2: #1E7BD8; --a3: #2A3C9E; transition: --a1 1.6s ease, --a2 1.6s ease, --a3 1.6s ease; }
+body.deep[data-tone="t1"] { --a1: #2457D6; --a2: #1C78D6; --a3: #2B3DA6; }
+body.deep[data-tone="t2"] { --a1: #1A6ACF; --a2: #1D3F9E; --a3: #0D5C94; }
+body.deep[data-tone="t3"] { --a1: #2D52DC; --a2: #3A7FEA; --a3: #162F80; }
+body.deep[data-tone="t4"] { --a1: #2F6BF2; --a2: #168BE0; --a3: #2944B8; }
+body.deep[data-tone="t5"] { --a1: #2A64E8; --a2: #1C98D8; --a3: #2D3FB0; }
+body.deep[data-tone="t6"] { --a1: #1F5BCB; --a2: #0F6EAC; --a3: #2C40A8; }
+body.deep[data-tone="t7"] { --a1: #1A46AA; --a2: #1A80CC; --a3: #12317A; }
+body.deep[data-tone="t8"] { --a1: #1C4DBC; --a2: #0F5F9E; --a3: #1C2F80; }
+body.deep[data-tone="t9"] { --a1: #2557D8; --a2: #3B74E2; --a3: #1A3088; }
+body.deep[data-tone="t10"] { --a1: #2A60EA; --a2: #1A7CD8; --a3: #10307A; }
+
+.aurora { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.aurora i { position: absolute; border-radius: 50%; opacity: .5; mix-blend-mode: screen; will-change: transform; }
+.au1 { width: 70vmax; height: 70vmax; top: -20vmax; right: -18vmax; background: radial-gradient(closest-side, var(--a1), transparent); animation: au1 38s ease-in-out infinite alternate; }
+.au2 { width: 60vmax; height: 60vmax; bottom: -22vmax; left: -16vmax; background: radial-gradient(closest-side, var(--a2), transparent); opacity: .42; animation: au2 46s ease-in-out infinite alternate; }
+.au3 { width: 50vmax; height: 50vmax; top: 30%; left: 35%; background: radial-gradient(closest-side, var(--a3), transparent); opacity: .38; animation: au3 54s ease-in-out infinite alternate; }
+@keyframes au1 { to { transform: translate3d(-18vw, 16vh, 0) scale(1.15); } }
+@keyframes au2 { to { transform: translate3d(22vw, -14vh, 0) scale(1.1); } }
+@keyframes au3 { to { transform: translate3d(-24vw, -10vh, 0) scale(.85); } }
+.grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+body.deep main, body.deep .site-footer { position: relative; z-index: 1; }
+body.deep .hero { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { .aurora i { animation: none; } }
+@media (hover: none) { .aurora i { animation-duration: 70s, 80s, 90s; } .grain { opacity: .05; } }
+body.deep .final-cta::before { background: radial-gradient(60% 60% at 50% 50%, rgba(6, 16, 34, .55), rgba(6, 16, 34, .15) 70%, transparent); }
+body.deep .final-bg { opacity: .22; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent); }
+/* בנייד שורת הסרטונים גוללת וחותכת צללים — צל קצר שלא נחתך לקו */
+@media (max-width: 900px) { .vids { padding-bottom: 40px; margin-bottom: 0; } .vid { box-shadow: 0 16px 26px -18px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .1) inset; } }

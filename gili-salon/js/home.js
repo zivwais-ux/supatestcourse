@@ -36,6 +36,14 @@
   }
 
   /* כל וידאו באתר מושתק תמיד, גם אם הדפדפן או המשתמש מנסים להפעיל קול */
+  /* הרקע החי מחליף גוון לפי הסקשן שבאמצע המסך */
+  function tones() {
+    const secs = document.querySelectorAll('[data-tone]');
+    if (!secs.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) document.body.dataset.tone = e.target.dataset.tone; }), { rootMargin: '-45% 0px -45% 0px' });
+    secs.forEach((s) => io.observe(s));
+  }
+
   function hush() {
     const lock = (v) => { v.muted = true; v.defaultMuted = true; v.volume = 0; v.setAttribute('muted', ''); };
     document.querySelectorAll('video').forEach((v) => { lock(v); v.addEventListener('volumechange', () => { if (!v.muted || v.volume) lock(v); }); });
@@ -211,7 +219,7 @@
   window.Gili = Object.assign(window.Gili || {}, { home: { servicesHTML, reviewsHTML } });
 
   document.addEventListener('DOMContentLoaded', () => {
-    hush(); services(); reels(); instagram(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
+    hush(); tones(); services(); reels(); instagram(); reviews(); transform(); nextFree(); floatBook(); heroSlides(); heroVideo(); parallax();
     requestAnimationFrame(() => document.body.classList.add('loaded'));
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.12 });
     document.querySelectorAll('.reveal:not(.in)').forEach((el) => io.observe(el));
